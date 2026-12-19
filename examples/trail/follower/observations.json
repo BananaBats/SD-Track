@@ -1,0 +1,98 @@
+{
+  "video_sha256": "a83c085d2e8929ead346e47b3f5e6f2a8135665c3b64b946d7341fa380b2b200",
+  "video_info": {
+    "num_frames": 121,
+    "width": 1920,
+    "height": 1080,
+    "fps": 24.0
+  },
+  "model": "Qwen3-VL-8B-Instruct",
+  "plan": {
+    "question": "Who is following the runner in orange?",
+    "answer_noun_phrase": "man in blue shirt",
+    "targets": [
+      {
+        "obj_id": 0,
+        "object_label": "man in blue shirt",
+        "visual_identity_description": "man wearing a blue shirt and black shorts, running on a grassy hillside with a scenic mountain and water view in the background.",
+        "visibility_segments": [
+          {
+            "first_frame_idx": 0,
+            "last_frame_idx": 120
+          }
+        ]
+      }
+    ],
+    "anchors": [
+      {
+        "frame_idx": 56,
+        "boxes": [
+          {
+            "obj_id": 0,
+            "box_2d": [
+              516,
+              67,
+              850,
+              168
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sparse_frames": [
+    0,
+    24,
+    48,
+    56,
+    72,
+    96,
+    120
+  ],
+  "sparse": {
+    "0": {
+      "0": [
+        530,
+        0,
+        842,
+        60
+      ],
+      "24": [
+        515,
+        24,
+        856,
+        104
+      ],
+      "48": [
+        530,
+        58,
+        856,
+        146
+      ],
+      "56": [
+        516,
+        68,
+        854,
+        168
+      ],
+      "72": [
+        558,
+        141,
+        867,
+        231
+      ],
+      "96": [
+        500,
+        228,
+        858,
+        328
+      ],
+      "120": [
+        483,
+        344,
+        862,
+        456
+      ]
+    }
+  }
+}

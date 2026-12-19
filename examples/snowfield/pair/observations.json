@@ -1,0 +1,149 @@
+{
+  "video_sha256": "ca59dcacea5449f77b1bf5652bccb4cce3860f8dcbfdf219c9ade3ec3e5b10f2",
+  "video_info": {
+    "num_frames": 121,
+    "width": 1920,
+    "height": 1080,
+    "fps": 24.0
+  },
+  "model": "Qwen3-VL-8B-Instruct",
+  "plan": {
+    "question": "Which two dogs are running side by side?",
+    "answer_noun_phrase": "a black and tan dog wearing a red harness and a white dog wearing a blue harness",
+    "targets": [
+      {
+        "obj_id": 0,
+        "object_label": "a black and tan dog wearing a red harness",
+        "visual_identity_description": "black and tan fur, wearing a red harness",
+        "visibility_segments": [
+          {
+            "first_frame_idx": 0,
+            "last_frame_idx": 120
+          }
+        ]
+      },
+      {
+        "obj_id": 1,
+        "object_label": "a white dog wearing a blue harness",
+        "visual_identity_description": "white fur, wearing a blue harness",
+        "visibility_segments": [
+          {
+            "first_frame_idx": 0,
+            "last_frame_idx": 120
+          }
+        ]
+      }
+    ],
+    "anchors": [
+      {
+        "boxes": [
+          {
+            "obj_id": 0,
+            "box_2d": [
+              30,
+              223,
+              860,
+              468
+            ]
+          },
+          {
+            "obj_id": 1,
+            "box_2d": [
+              185,
+              520,
+              860,
+              775
+            ]
+          }
+        ],
+        "frame_idx": 96
+      }
+    ]
+  },
+  "sparse_frames": [
+    0,
+    24,
+    48,
+    72,
+    96,
+    120
+  ],
+  "sparse": {
+    "0": {
+      "0": [
+        233,
+        298,
+        800,
+        440
+      ],
+      "24": [
+        340,
+        248,
+        888,
+        380
+      ],
+      "48": [
+        375,
+        210,
+        912,
+        365
+      ],
+      "72": [
+        323,
+        178,
+        888,
+        370
+      ],
+      "96": [
+        32,
+        220,
+        878,
+        440
+      ],
+      "120": [
+        20,
+        215,
+        928,
+        420
+      ]
+    },
+    "1": {
+      "0": [
+        278,
+        588,
+        788,
+        758
+      ],
+      "24": [
+        375,
+        530,
+        848,
+        690
+      ],
+      "48": [
+        367,
+        525,
+        892,
+        700
+      ],
+      "72": [
+        323,
+        500,
+        898,
+        700
+      ],
+      "96": [
+        200,
+        510,
+        888,
+        750
+      ],
+      "120": [
+        160,
+        540,
+        968,
+        780
+      ]
+    }
+  }
+}

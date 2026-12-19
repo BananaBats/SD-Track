@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SD-Track · Question-guided tracking</title>
+<style>
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  color: #192829;
+  background: #f6f7f4;
+  font-synthesis: none;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+main {
+  width: min(1056px, calc(100% - 48px), max(700px, (100vh - 348px) * 1.78));
+  margin: auto;
+  padding: 22px 0;
+}
+main.gallery { width: min(1370px, calc(100% - 64px), max(960px, (100vh - 346px) * 1.78 + 320px)); }
+header, nav, .bar, footer, .modes, .controls, button, .legend, strong, .legend span {
+  display: flex;
+  align-items: center;
+}
+header, nav, footer { justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+header { border-bottom: 1px solid #d6dedb; padding-bottom: 14px; }
+strong { gap: 8px; font-size: 22px; letter-spacing: -.8px; }
+header svg { color: #147363; }
+small, footer { font-size: 13px; color: #526362; }
+.gallery .layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 32px;
+}
+h1 {
+  font-size: clamp(22px, 2.2vw, 31px);
+  font-weight: 600;
+  letter-spacing: -.035em;
+  margin: 22px 0 6px;
+  line-height: 1.13;
+}
+#answer { margin: 0 0 16px; font-size: 16px; color: #455e57; line-height: 1.35; }
+.stage { position: relative; background: #182324; overflow: hidden; border-radius: 9px 9px 0 0; cursor: pointer; }
+video, canvas { display: block; width: 100%; }
+canvas { position: absolute; inset: 0; height: 100%; pointer-events: none; }
+button {
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+}
+button:focus-visible, input:focus-visible { outline: 3px solid #3ba690; outline-offset: 2px; }
+button:hover { background: #132e2510; }
+button:disabled { opacity: .38; cursor: default; }
+.bar {
+  padding: 7px 14px 7px 7px;
+  color: #f9ffff;
+  background: #172427;
+  gap: 12px;
+  border-radius: 0 0 9px 9px;
+}
+.bar button { width: 35px; height: 35px; padding: 0; }
+.bar svg { width: 18px; height: 18px; fill: currentColor; }
+.bar button:hover { background: #ffffff20; }
+#player:fullscreen { background: #0e171a; display: flex; flex-direction: column; }
+#player:fullscreen .stage { flex: 1; min-height: 0; border-radius: 0; }
+#player:fullscreen video, #player:fullscreen canvas { height: 100%; object-fit: contain; }
+#player:fullscreen .bar { border-radius: 0; }
+input { flex: 1; min-width: 30px; cursor: pointer; accent-color: #c5ef57; }
+output { font: 12px ui-monospace, monospace; white-space: nowrap; }
+nav { margin: 13px 0; font-size: 13px; }
+.modes { gap: 3px; padding: 3px; background: #e3e9e6; border-radius: 8px; }
+.modes button[aria-pressed=true] { color: #132525; background: white; box-shadow: 0 1px 3px #10201d1c; }
+.legend { gap: 8px 14px; font-size: 13px; flex-wrap: wrap; }
+.legend span { gap: 6px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border: 1px solid #0002; border-radius: 2px; }
+footer { font-size: 12px; border-top: 1px solid #d6dedb; padding: 12px 0; }
+aside { padding-top: 22px; }
+h2 { font-size: 16px; margin: 2px 0 14px; font-weight: 600; }
+#choices { display: grid; gap: 6px; }
+#choices button {
+  justify-content: flex-start;
+  text-align: left;
+  padding: 11px;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 1.35;
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+#choices button[aria-pressed=true] { background: #e5efeb; border-color: #8cb3a9; color: #0a5045; }
+#choices video { flex: 0 0 76px; width: 76px; aspect-ratio: 8 / 5; border-radius: 4px; object-fit: cover; background: #d6dedb; }
+aside p { line-height: 1.4; color: #566765; font-size: 12px; padding: 12px 0; border-top: 1px solid #d6dedb; }
+@media (max-width: 990px) {
+  main.gallery { width: min(800px, calc(100% - 32px)); }
+  .gallery .layout { display: block; }
+  aside { padding-top: 6px; }
+  #choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  main, main.gallery { width: calc(100% - 24px); padding: 14px 0; }
+  header { padding-bottom: 10px; }
+  h1 { margin-top: 17px; }
+  .bar button { width: 28px; }
+  .bar { gap: 6px; padding-right: 9px; }
+  output, small { font-size: 11px; }
+  #choices { grid-template-columns: 1fr; }
+  #choices button { padding: 7px; }
+  .modes button { padding: 8px; }
+  footer { gap: 6px; }
+}
+</style>
+</head>
+<body>
+<main id="app">
+  <header>
+    <strong><svg width="27" height="27" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 3H3v7m15-7h7v7M3 18v7h7m8 0h7v-7"/><path d="M7 17l6-6 7 4"/><circle cx="20" cy="15" r="2" fill="currentColor"/></svg>SD-Track</strong>
+    <small id="model"></small>
+  </header>
+  <div class="layout">
+    <section>
+      <h1 id="question" aria-live="polite"></h1>
+      <p id="answer" aria-live="polite"></p>
+      <div id="player">
+        <div class="stage">
+          <video id="clip" loop playsinline muted preload="auto" aria-label="Input video"></video>
+          <canvas id="boxes" aria-label="Predicted bounding boxes"></canvas>
+        </div>
+        <div class="bar">
+          <div class="controls">
+            <button id="prev" aria-label="Previous frame" title="Previous frame (←)"><svg viewBox="0 0 20 20"><path d="M3 3h2v14H3zM17 3v14L6 10z"/></svg></button>
+            <button id="play" aria-label="Play" title="Play or pause (Space)"><svg viewBox="0 0 20 20"><path id="symbol" d="M5 3v14l12-7z"/></svg></button>
+            <button id="next" aria-label="Next frame" title="Next frame (→)"><svg viewBox="0 0 20 20"><path d="M15 3h2v14h-2zM3 3v14l11-7z"/></svg></button>
+          </div>
+          <input id="seek" type="range" min="0" value="0" step="1" aria-label="Source frame">
+          <output id="counter"></output>
+          <button id="expand" hidden aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 20 20"><path id="corners" d="M2 2h6v2H4v4H2zm16 0v6h-2V4h-4V2zm0 16h-6v-2h4v-4h2zM2 18v-6h2v4h4v2z"/></svg></button>
+        </div>
+      </div>
+      <nav aria-label="Visualization">
+        <div class="modes">
+          <button id="track" aria-pressed="true">Track</button>
+          <button id="compare" aria-pressed="false">Compare boxes</button>
+          <button id="clean" aria-pressed="false">Video only</button>
+        </div>
+        <div class="legend" id="legend"></div>
+      </nav>
+      <footer><span id="hint"></span><span id="details"></span></footer>
+    </section>
+    <aside id="gallery" hidden>
+      <h2>Questions</h2>
+      <div id="choices"></div>
+      <p id="credit"></p>
+    </aside>
+  </div>
+</main>
+<script type="application/json" id="predictions">__SDTRACK_DATA__</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const {cases, media, credit} = JSON.parse($("predictions").textContent);
+$("predictions").remove();
+const video = $("clip"), ctx = $("boxes").getContext("2d"), seek = $("seek");
+const colors = ["#ddf650", "#63d8ff", "#ff8098", "#97f7bf", "#c5adff"];
+function videoURL(text) {
+  const chunks = [];
+  const chunkSize = 1 << 20;
+  for (let i = 0; i < text.length; i += chunkSize) {
+    const decoded = atob(text.slice(i, i + chunkSize));
+    const bytes = new Uint8Array(decoded.length);
+    for (let j = 0; j < bytes.length; j++) bytes[j] = decoded.charCodeAt(j);
+    chunks.push(bytes);
+  }
+  return URL.createObjectURL(new Blob(chunks, {type: "video/mp4"}));
+}
+const sources = media.map(videoURL);
+media.length = 0;
+let result, dense, sparse, samples, tracks, last, fps;
+let frame = 0, mode = "track", current = -1;
+
+function box(coords, color, style, id) {
+  if (!coords) return;
+  const w = result.width, h = result.height, u = Math.max(1, w / 840);
+  const [x, y, r, b] = coords, left = x*w, top = y*h;
+  ctx.save();
+  ctx.lineJoin = "round";
+  if (style === "dense") ctx.setLineDash([7*u, 5*u]);
+  if (style === "sparse") ctx.setLineDash([2.5*u, 2.5*u]);
+  for (const [ink, width] of [["#0d1b25ac", 4.5], [color, 2.3]]) {
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = width*u;
+    ctx.strokeRect(left, top, (r-x)*w, (b-y)*h);
+  }
+  if (mode === "track") {
+    const tag = "#" + id;
+    ctx.font = "600 " + (14*u) + "px sans-serif";
+    const tw = ctx.measureText(tag).width + 12*u, th = 22*u;
+    const tx = Math.max(0, Math.min(left-u, w-tw)), ty = top < th ? top : top-th;
+    ctx.fillStyle = color;
+    ctx.fillRect(tx, ty, tw, th);
+    ctx.fillStyle = "#122329";
+    ctx.fillText(tag, tx + 6*u, ty + 16*u);
+  }
+  ctx.restore();
+}
+
+function raw(table, id) {
+  const b = table[id]?.[frame];
+  return b && [b[1]/1000, b[0]/1000, b[3]/1000, b[2]/1000];
+}
+
+function draw(n) {
+  frame = Math.max(0, Math.min(last, n));
+  ctx.clearRect(0, 0, result.width, result.height);
+  for (const t of tracks) {
+    if (mode === "clean") continue;
+    box(t.data.get(frame), colors[mode === "track" ? t.id % colors.length : 0], "track", t.id);
+    if (mode === "compare") {
+      box(raw(dense, t.id), "#63d8ff", "dense");
+      box(raw(sparse, t.id), "#ff9878", "sparse");
+    }
+  }
+  seek.value = frame;
+  $("counter").textContent = String(frame).padStart(String(last).length, "0") + " / " + last;
+  $("prev").disabled = frame <= (mode === "compare" ? samples[0] : 0);
+  $("next").disabled = frame >= (mode === "compare" ? samples.at(-1) : last);
+}
+
+function jump(n) {
+  video.pause();
+  const target = Math.max(0, Math.min(last, n));
+  video.currentTime = (target + 0.1) / fps;
+  draw(target);
+}
+
+function step(delta) {
+  let n = frame + delta;
+  if (mode === "compare") {
+    n = delta > 0 ? samples.find(s => s > frame) : [...samples].reverse().find(s => s < frame);
+  }
+  if (n !== undefined) jump(n);
+}
+
+function selectMode(which) {
+  mode = which;
+  for (const id of ["track", "compare", "clean"]) {
+    $(id).setAttribute("aria-pressed", String(id === mode));
+  }
+  const items = mode === "compare"
+    ? [["#ddf650", "SD-Track"], ["#63d8ff", "Dense"], ["#ff9878", "Sparse"]]
+    : mode === "track" ? tracks.map(t => [colors[t.id % colors.length], "#" + t.id + "  " + t.label]) : [];
+  $("legend").replaceChildren();
+  for (const [color, label] of items) {
+    const el = document.createElement("span"), swatch = document.createElement("i");
+    swatch.style.backgroundColor = color;
+    el.append(swatch, label);
+    $("legend").append(el);
+  }
+  const compare = mode === "compare";
+  $("hint").textContent = compare
+    ? "← → to step between sparse observations. Boxes can coincide."
+    : "Space to play or pause · ← → to step one frame";
+  $("prev").ariaLabel = $("prev").title = compare ? "Previous observation" : "Previous frame";
+  $("next").ariaLabel = $("next").title = compare ? "Next observation" : "Next frame";
+  if (compare) jump(samples.reduce((a, b) => Math.abs(a-frame) <= Math.abs(b-frame) ? a : b));
+  else draw(frame);
+}
+
+function choose(i) {
+  const item = cases[i];
+  const newVideo = cases[current]?.source !== item.source;
+  current = i;
+  ({result, dense, sparse} = item);
+  samples = [...new Set(Object.values(sparse).flatMap(t => Object.keys(t).map(Number)))].sort((a,b) => a-b);
+  tracks = result.tracks.map(t => ({
+    ...t, data: new Map(t.frame_ids.map((f,j) => [f, t.bounding_boxes[j]]))
+  }));
+  last = result.num_frames - 1;
+  fps = result.fps;
+  $("question").textContent = result.question;
+  $("answer").textContent = result.answer;
+  $("model").textContent = result.model + "  /  " + (result.tracker === "sam2" ? "SAM 2.1" : "SAM 3");
+  $("details").textContent = result.num_frames + " frames · " + Number(fps.toFixed(3)) + " fps";
+  $("compare").disabled = !samples.length;
+  seek.max = last;
+  [...$("choices").children].forEach((button, j) => button.setAttribute("aria-pressed", String(i === j)));
+  if (newVideo) {
+    frame = 0;
+    const ratio = Math.min(2, 2400 / Math.max(result.width, result.height));
+    $("boxes").width = Math.round(result.width * ratio);
+    $("boxes").height = Math.round(result.height * ratio);
+    ctx.scale(ratio, ratio);
+    video.style.aspectRatio = result.width + " / " + result.height;
+    video.src = sources[item.source];
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) video.play().catch(() => {});
+  }
+  selectMode("track");
+}
+
+function play() {
+  if (video.paused) video.play().catch(() => {});
+  else video.pause();
+}
+for (const id of ["track", "compare", "clean"]) $(id).onclick = () => selectMode(id);
+$("play").onclick = video.onclick = play;
+const expand = $("expand"), corners = $("corners"), normal = corners.getAttribute("d");
+expand.hidden = !document.fullscreenEnabled;
+expand.onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await $("player").requestFullscreen();
+  } catch {
+    $("hint").textContent = "Full screen is unavailable in this browser.";
+  }
+};
+document.addEventListener("fullscreenchange", () => {
+  const active = Boolean(document.fullscreenElement);
+  const label = active ? "Exit full screen" : "Full screen";
+  expand.setAttribute("aria-label", label);
+  expand.title = label + " (F)";
+  corners.setAttribute("d", active ? "M8 8H2V6h4V2h2zm4 0V2h2v4h4v2zm0 4h6v2h-4v4h-2zm-4 0v6H6v-4H2v-2z" : normal);
+});
+$("prev").onclick = () => step(-1);
+$("next").onclick = () => step(1);
+seek.oninput = () => jump(Number(seek.value));
+document.addEventListener("keydown", event => {
+  if (event.altKey || event.metaKey || event.ctrlKey) return;
+  if (event.code === "KeyF" && !event.repeat && !expand.hidden) expand.click();
+  if (event.code === "Space" && event.target.tagName !== "BUTTON") {
+    event.preventDefault();
+    play();
+  }
+  if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+    event.preventDefault();
+    step(event.key === "ArrowLeft" ? -1 : 1);
+  }
+});
+video.onplay = video.onpause = () => {
+  $("symbol").setAttribute("d", video.paused ? "M5 3v14l12-7z" : "M4 3h4v14H4zM12 3h4v14h-4z");
+  $("play").setAttribute("aria-label", video.paused ? "Play" : "Pause");
+};
+video.onerror = () => {
+  $("hint").textContent = "This browser cannot decode the video. Try an H.264 MP4.";
+};
+if (video.requestVideoFrameCallback) {
+  const refresh = (_, meta) => {
+    if (!video.paused) draw(Math.round(meta.mediaTime * fps));
+    video.requestVideoFrameCallback(refresh);
+  };
+  video.requestVideoFrameCallback(refresh);
+} else {
+  const refresh = () => {
+    if (!video.paused) draw(Math.floor(video.currentTime * fps));
+    requestAnimationFrame(refresh);
+  };
+  requestAnimationFrame(refresh);
+}
+
+if (cases.length > 1) {
+  $("gallery").hidden = false;
+  $("app").classList.add("gallery");
+  $("credit").textContent = credit;
+  $("credit").hidden = !credit;
+  cases.forEach((item, i) => {
+    const button = document.createElement("button"), preview = document.createElement("video");
+    preview.muted = preview.playsInline = true;
+    preview.setAttribute("aria-hidden", "true");
+    preview.src = sources[item.source];
+    button.append(preview, item.result.question);
+    button.onclick = () => {
+      choose(i);
+      if (matchMedia("(max-width: 990px)").matches) $("app").scrollIntoView();
+    };
+    $("choices").append(button);
+  });
+}
+choose(0);
+</script>
+</body>
+</html>

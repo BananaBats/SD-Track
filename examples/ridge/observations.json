@@ -1,0 +1,98 @@
+{
+  "video_sha256": "9b0efc1f92db37cd3c22f0ff27dbd1f18af6f83b479e5067fc30bf7dfd0fca76",
+  "video_info": {
+    "num_frames": 121,
+    "width": 1920,
+    "height": 1088,
+    "fps": 24.0
+  },
+  "model": "Qwen3-VL-8B-Instruct",
+  "plan": {
+    "question": "Which dog runs in front of the other one?",
+    "answer_noun_phrase": "the dog with the red harness",
+    "targets": [
+      {
+        "obj_id": 0,
+        "object_label": "the dog with the red harness",
+        "visual_identity_description": "A German Shepherd dog wearing a red harness, running in the snow with another dog behind it.",
+        "visibility_segments": [
+          {
+            "first_frame_idx": 0,
+            "last_frame_idx": 120
+          }
+        ]
+      }
+    ],
+    "anchors": [
+      {
+        "boxes": [
+          {
+            "obj_id": 0,
+            "box_2d": [
+              328,
+              178,
+              828,
+              875
+            ]
+          }
+        ],
+        "frame_idx": 56
+      }
+    ]
+  },
+  "sparse_frames": [
+    0,
+    24,
+    48,
+    56,
+    72,
+    96,
+    120
+  ],
+  "sparse": {
+    "0": {
+      "0": [
+        333,
+        628,
+        805,
+        915
+      ],
+      "24": [
+        277,
+        612,
+        827,
+        958
+      ],
+      "48": [
+        355,
+        362,
+        945,
+        892
+      ],
+      "56": [
+        312,
+        196,
+        937,
+        870
+      ],
+      "72": [
+        212,
+        0,
+        977,
+        687
+      ],
+      "96": [
+        250,
+        168,
+        997,
+        800
+      ],
+      "120": [
+        288,
+        430,
+        900,
+        900
+      ]
+    }
+  }
+}

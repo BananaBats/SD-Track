@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sd-track"
+version = "0.1.0"
+description = "Sparse-to-Dense Amodal Fusion for Question-Guided Tracking"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "google-genai>=2.19,<3",
+  "pydantic>=2.10,<3",
+  "numpy>=1.26,<2",
+  "opencv-python-headless>=4.10,<4.12",
+  "Pillow>=10",
+]
+
+[project.scripts]
+sdtrack = "sdtrack.__main__:main"
+
+[project.optional-dependencies]
+test = ["pytest>=8", "ruff>=0.12"]
+local = ["transformers==4.57.3", "accelerate==1.12.0", "sentencepiece>=0.2", "huggingface-hub==0.36.0"]
+
+[tool.setuptools]
+packages = ["sdtrack"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["reproduction"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "B", "I"]
+
+[tool.setuptools.package-data]
+sdtrack = ["viewer.html"]

@@ -1,86 +1,112 @@
 # SD-Track
 
-**Sparse-to-Dense Amodal Fusion for Question-Guided Tracking**
+**Sparse-to-Dense Amodal Fusion for Question-Guided Tracking**<br>
+Minseon Park, Changwoo Jeon, Jian Kim, Inhong Paek, Jaeyun Shin, Jong Chul Ye
 
-SD-Track finds the objects that answer a video question and predicts a box trajectory for each. Gemini identifies the targets and selects anchor frames, SAM3 follows those identities on a dense frame grid, and sparse amodal boxes from Gemini correct the dense trajectories through partial and full occlusion.
+[Paper](https://arxiv.org/abs/2611.40386) · [Demo](#try-the-demo) · [Installation](#installation) · [Inference](#inference) · [Reproduction](#reproduce-the-paper)
 
-## Quick start
+Ask *“Which dog runs to the left of the one in blue?”* and SD-Track follows the dog in red. Ask for both dogs and it returns two tracks, each with an ID and a box for every tracked frame.
 
-Clone the repository and run the included example with Python 3.8 or later. The example runs offline on a CPU using only the Python standard library.
+[![Two dogs run through the snow, then two runners cross a hillside. The tracking boxes change when the question changes.](assets/sd-track.webp)](assets/sd-track-hd.mp4)
 
-```sh
-git clone https://github.com/BananaBats/2026-ECCV-Grounded-VQA.git
-cd 2026-ECCV-Grounded-VQA
+[HD video](assets/sd-track-hd.mp4) · [Clips and predictions](examples/README.md) · Synthetic footage tracked with Qwen3-VL and SAM3
+
+## Try the demo
+
+The offline demo recomputes tracks from saved model observations. It runs on a CPU with Python 3.8 or later and the standard library.
+
+```bash
+git clone --depth 1 --branch sd-track/unified-inference https://github.com/BananaBats/SD-Track.git
+cd SD-Track
 python3 demo.py
 ```
 
-The example tracks a launched remote control in Perception Test validation clip `video_2099` (question 5). It fuses the saved SAM3 and Gemini boxes and checks the object IDs, frame indices, and coordinates against the archived prediction.
+Open **`outputs/demo.html`** in a browser. Pause with **Space**, then switch between the first two questions. The frame stays fixed while the selected dogs change. Choose **Compare boxes** and press **←** or **→** to step between sparse observations. Press **F** for full screen in supported browsers. The HTML file includes the videos and works offline.
 
-```text
-1 track, 543 boxes. Saved to outputs/tracks.json
+To open just one example, run `python3 demo.py --example remote_control` and open `outputs/remote_control/demo.html`.
+
+## Installation
+
+For new videos, use Linux x86-64, Python 3.12, Git and an NVIDIA GPU with bfloat16 support and a CUDA 12.8-compatible driver. Install FFmpeg with libx264 for `--render`.
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-live.txt
 ```
 
-The JSON records zero-based source frame indices and normalized `[xmin, ymin, xmax, ymax]` boxes for each target.
+The default tracker uses Meta's [SAM3 checkpoint](https://huggingface.co/facebook/sam3). Request access there and save the original `sam3.pt` in `checkpoints/`. The smaller [SAM 2.1 checkpoint](docs/inference.md#sam-21) is available for direct download.
 
-![Sparse Gemini, dense SAM3, and fused boxes for the remote control across five frames](examples/remote_control/preview.jpg)
+Gemini inference sends a labeled video preview and selected source images to Vertex AI and incurs API charges. Use a project with the Vertex AI API enabled and access to [Gemini 3.7 Flash](https://docs.cloud.google.com/gemini/platform/models/guides/gemini-3-7-flash). To keep frames on your machine, see [local inference with Qwen3-VL](docs/inference.md#local-inference-with-qwen3-vl).
 
-At frame 315, SD-Track corrects the SAM3 box using Gemini observations from frames 300 and 330. Orange boxes show predictions. Dashed blue boxes show ground truth on the annotated frames.
+```bash
+gcloud auth application-default login
+export GOOGLE_CLOUD_PROJECT="your-project-id"
+```
+
+## Inference
+
+Run a new question with Gemini and SAM3.
+
+```bash
+sdtrack examples/trail/crossing.mp4 \
+  --question "Who is running in front?" \
+  --checkpoint checkpoints/sam3.pt \
+  --output outputs/run --render --html
+```
+
+Replace the video and question together to run your own clip. People, body parts and objects use the same planner and [frame schedule](sdtrack/sampling.py). You can also [run both models locally](docs/inference.md#local-inference-with-qwen3-vl) or [replay a saved plan on a GPU](docs/inference.md#sam-21).
+
+- `tracks.json` gives the answer, instance IDs and normalized `[xmin, ymin, xmax, ymax]` boxes. Each box pairs with the zero-based source index at the same position in `frame_ids`.
+- `overlay.mp4` and `demo.html` are optional previews. Use an H.264 MP4 for the browser viewer.
+- `observations.json` holds the shared plan and sparse predictions. Reuse it with `--observations` to skip the language model. `dense.json` holds the tracker's sampled boxes.
+
+[Python API, two-machine inference and output format](docs/inference.md)
 
 ## How it works
 
-1. **Plan.** Gemini uses the video and question to identify target instances, select anchors, and estimate visibility intervals.
-2. **Track.** SAM3 propagates the anchor prompts to build dense trajectories with consistent identities.
-3. **Localize sparsely.** Gemini estimates boxes for the same identities, including the parts hidden by occlusion.
-4. **Fuse.** On shared frames, same-ID Gemini and SAM3 boxes with sufficient overlap define coordinate residuals. SD-Track interpolates these residuals along the dense track and keeps sparse observations where a SAM3 box is missing. It fills remaining temporal gaps when the endpoint boxes have sufficient overlap.
+The [planner](sdtrack/planning.py) checks the answer against the clip and selects visible anchors for each instance. Once per second and at the anchors, the [language model](sdtrack/sparse.py) estimates the target's full extent, including parts hidden behind other objects. [SAM](sdtrack/tracking.py) follows each target forward and backward. Live inference [checks conflicting anchor boxes](docs/inference.md#anchor-check) against observations from other frames.
 
-The demo and val200 replay use an IoU threshold of 0.30 for both overlap checks. See the [fusion implementation](sdtrack/fusion.py) and [benchmark protocol](reproduction/PROTOCOL.md) for the settings used across experiments.
+[Fusion](sdtrack/fusion.py) uses pairs with matching IDs and IoU ≥ 0.30 to estimate corner offsets. It interpolates the offsets along each dense track and keeps sparse observations where a dense box is missing. A gap stays empty if its endpoints overlap too little.
 
-## Reproduce the validation results
+<details>
+<summary>What changes when a hand covers the remote control?</summary>
 
-The repository includes the saved observations and public validation annotations for 200 Perception Test questions from 190 videos. The replay recomputes the scores on CPU. Installing the dependencies requires internet access.
+In frame 315 of this Perception Test clip, SAM3 returns a 42-pixel-wide box around the visible buttons. The nearest sparse boxes come from frames 300 and 330. Interpolating the two corrections extends the box under the fingers to about 99 pixels. The dashed blue boxes mark annotated frames.
 
-```sh
-python3.11 -m venv .venv-eval
+![Sparse Gemini, dense SAM3 and fused SD-Track boxes on five frames of a partly hidden remote control.](examples/remote_control/preview.jpg)
+
+</details>
+
+## Reproduce the paper
+
+The [reproduction package](reproduction/PROTOCOL.md) preserves the original benchmark prompts, frame schedules and evaluators. Live inference has one [time-based schedule](sdtrack/sampling.py) for all inputs. The scores below use the archived predictions.
+
+```bash
+python3.12 -m venv .venv-eval
 .venv-eval/bin/python -m pip install -r reproduction/benchmarks/requirements-core.txt
 .venv-eval/bin/python -m reproduction.replay --output-dir outputs/val200
 ```
 
-| Method on Perception Test val200 | HOTA (0–100) |
+| Perception Test development subset | HOTA |
 | --- | ---: |
 | Dense SAM3 | 66.861 |
-| Sparse Gemini + linear interpolation | 65.611 |
+| Sparse Gemini with linear interpolation | 65.611 |
 | SD-Track | **71.802** |
 | SD-Track without positive box-size correction | 69.170 |
 | Direct Gemini | 72.550 |
 
-The replay checks all 183,035 fused boxes, regenerates the 1,001-point shared-threshold sweep, and evaluates residual transfer with alternate Gemini observations withheld. On the eligible holdout frames, residual transfer at 0.30 raises HOTA from 78.690 to 79.405. The command writes `summary.json`, `shared_tau.csv`, and `holdout.csv` under `outputs/val200/`.
+The CPU replay checks 183,035 fused boxes from [200 questions](reproduction/data/perception_val200.tsv) across 190 videos. It also checks the threshold sweep and the held-out-frame analysis.
 
-See the [ordered query list](reproduction/data/perception_val200.tsv) and [experiment protocol](reproduction/PROTOCOL.md) for cohort selection, metrics, prompts, and benchmark settings. Re-running the official test evaluations requires the corresponding datasets or evaluation services.
+## Citation
 
-## Run inference on a video
-
-Live inference requires Linux, Python 3.12, an NVIDIA GPU with a CUDA 12.8-compatible driver, Git, FFmpeg, and the original [SAM3 checkpoint](https://huggingface.co/facebook/sam3). Configure Application Default Credentials for a Vertex AI project with access to the selected Gemini model. Live inference sends video inputs to Vertex AI and incurs API charges.
-
-```sh
-python3.12 -m venv .venv
-.venv/bin/python -m pip install -r requirements-live.txt
-.venv/bin/python demo.py --live --project YOUR_PROJECT --checkpoint /path/to/sam3.pt
+```bibtex
+@article{park2026sdtrack,
+  title   = {{SD-Track}: Sparse-to-Dense Amodal Fusion for Question-Guided Tracking},
+  author  = {Park, Minseon and Jeon, Changwoo and Kim, Jian and Paek, Inhong and Shin, Jaeyun and Ye, Jong Chul},
+  journal = {arXiv preprint arXiv:2611.40386},
+  year    = {2026}
+}
 ```
 
-Without `--video`, this runs the models on the bundled example and writes `outputs/live_tracks.json`. To track targets in your own clip, add `--video /path/to/video.mp4 --question "Which person picks up the bag?"`. The query determines whether the target is a person, a body part, or an object. Use `--target-kind person` or `--target-kind object` to restrict the target type. The bundled example uses object-only selection.
-
-The demo defaults to the archived Perception Test model ID `gemini-3.7-flash`. Pass `--model MODEL_ID` to select an available deployment. The demo uses the Perception Test sampling schedule. Benchmark-specific planners, frame maps, and exporters are in the reproduction package.
-
-## Repository layout
-
-| Path | Contents |
-| --- | --- |
-| [`demo.py`](demo.py) | Offline example and live inference entry point |
-| [`sdtrack/`](sdtrack) | Planning, SAM3 tracking, sparse localization, and fusion |
-| [`examples/remote_control/`](examples/remote_control) | Example clip, model observations, and expected trajectory |
-| [`reproduction/`](reproduction) | Val200 replay, saved inputs, evaluator, and reference curves |
-| [`reproduction/benchmarks/`](reproduction/benchmarks) | Benchmark configurations, archived implementations, frame maps, and exporters |
-
-## Credits
-
-The example video, questions, and validation annotations are from Pătrăucean et al., *Perception Test* (2023), © 2022 DeepMind Technologies Limited, licensed under CC BY 4.0. The preview crops source frames and overlays annotations and predictions. The validation cache contains selected annotation fields and model outputs. [Dataset](https://github.com/google-deepmind/perception_test) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+The Perception Test clip, question and validation annotations are © 2022 DeepMind Technologies Limited, shared under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Attribution and modifications](examples/README.md)

@@ -1,0 +1,79 @@
+{
+  "video_sha256": "185849d999d05b37d9eb1e367c54e8b69fe9071501f8984e235fd542e4e06732",
+  "video_info": {
+    "num_frames": 121,
+    "width": 1920,
+    "height": 1080,
+    "fps": 24.0
+  },
+  "model": "Qwen3-VL-8B-Instruct",
+  "plan": {
+    "question": "Which rider comes into view after the cyclist in blue?",
+    "answer_noun_phrase": "cyclist in orange outfit",
+    "targets": [
+      {
+        "obj_id": 0,
+        "object_label": "cyclist in orange outfit",
+        "visual_identity_description": "wearing an orange helmet and orange cycling suit with white and black logos",
+        "visibility_segments": [
+          {
+            "first_frame_idx": 48,
+            "last_frame_idx": 120
+          }
+        ]
+      }
+    ],
+    "anchors": [
+      {
+        "frame_idx": 96,
+        "boxes": [
+          {
+            "obj_id": 0,
+            "box_2d": [
+              100,
+              0,
+              999,
+              500
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sparse_frames": [
+    0,
+    24,
+    48,
+    72,
+    96,
+    120
+  ],
+  "sparse": {
+    "0": {
+      "48": [
+        148,
+        0,
+        999,
+        127
+      ],
+      "72": [
+        250,
+        0,
+        999,
+        275
+      ],
+      "96": [
+        150,
+        0,
+        999,
+        525
+      ],
+      "120": [
+        0,
+        10,
+        999,
+        1000
+      ]
+    }
+  }
+}

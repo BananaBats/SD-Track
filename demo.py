@@ -1,110 +1,92 @@
-"""Replay the paper example, or run its model stages on a video and question."""
+"""Fuse saved predictions and write an offline HTML viewer."""
+
 import argparse
-import json
 import math
-import os
 from pathlib import Path
-from tempfile import NamedTemporaryFile
 
-from sdtrack.fusion import fuse, sane_yxyx
+from sdtrack.results import load_json, result_for, save_json, unpack, video_digest
+from sdtrack.viewer import write_gallery
+
+EXAMPLES = Path(__file__).resolve().parent / "examples"
+CASES = {
+    "pair": "snowfield/pair",
+    "left": "snowfield/left",
+    "leader": "trail/leader",
+    "follower": "trail/follower",
+    "race": "race",
+    "ridge": "ridge",
+    "remote_control": "remote_control",
+}
+CREDIT = (
+    "The dogs and athletes are synthetic. The remote control clip is from Perception Test, "
+    "© 2022 DeepMind Technologies Limited, CC BY 4.0. Boxes are model predictions."
+)
 
 
-EXAMPLE = Path(__file__).resolve().parent / "examples" / "remote_control"
-
-
-def read_json(path):
-    return json.loads(path.read_text(encoding="utf-8"))
-
-
-def unpack_tracks(records):
-    return {
-        int(identity): {int(frame): sane_yxyx(box) for frame, box in track.items()}
-        for identity, track in records.items()
-    }
-
-
-def check_reference(tracks, expected):
-    if len(tracks) != len(expected):
-        raise ValueError("Object count differs from the archived prediction")
-    for track, reference in zip(tracks, expected):
-        if track["id"] != reference["id"] or track["frame_ids"] != reference["frame_ids"]:
-            raise ValueError("Object IDs or frame indices differ from the archived prediction")
-        if len(track["bounding_boxes"]) != len(reference["bounding_boxes"]):
-            raise ValueError("Box count differs from the archived prediction")
-        for box, other in zip(track["bounding_boxes"], reference["bounding_boxes"]):
-            if len(box) != 4 or len(other) != 4 or not all(
-                math.isclose(a, b, rel_tol=0, abs_tol=1e-9) for a, b in zip(box, other)
+def check_tracks(actual, expected):
+    if len(actual) != len(expected):
+        raise ValueError("The number of tracks differs from the reference")
+    for i, track in enumerate(actual):
+        other = expected[i]
+        if track["id"] != other["id"] or track["frame_ids"] != other["frame_ids"]:
+            raise ValueError("Track identity or frame indices differ from the reference")
+        if len(track["bounding_boxes"]) != len(other["bounding_boxes"]):
+            raise ValueError("The number of boxes differs from the reference")
+        for j, box in enumerate(track["bounding_boxes"]):
+            reference = other["bounding_boxes"][j]
+            if len(reference) != 4 or not all(
+                math.isclose(x, reference[k], abs_tol=1e-9, rel_tol=0) for k, x in enumerate(box)
             ):
-                raise ValueError(f"Box differs from the archived prediction: {box} vs {other}")
+                raise ValueError(f"Box differs from the reference: {box} vs {reference}")
 
 
-def save_result(path, payload):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temp = NamedTemporaryFile(mode="w", dir=path.parent, delete=False, encoding="utf-8")
-    temp_path = Path(temp.name)
-    try:
-        with temp:
-            json.dump(payload, temp, allow_nan=False, indent=2)
-            temp.write("\n")
-        temp_path.replace(path)
-    finally:
-        temp_path.unlink(missing_ok=True)
+def example(name):
+    folder = EXAMPLES / CASES[name]
+    observations = load_json(folder / "observations.json")
+    expected = load_json(folder / "expected_tracks.json")
+    if name == "remote_control":
+        # The published validation archive predates the standalone video interface.
+        query = load_json(folder / "query.json")
+        expected = expected[query["video_id"]]["grounded_question"][query["question_id"]]
+        video = folder / (query["video_id"] + ".mp4")
+        info = {"num_frames": 557, "width": 1920, "height": 1080, "fps": 30.023}
+        plan = load_json(folder / "plan.json")
+        dense, sparse = observations["sam3"], observations["gemini"]
+        tracker, model = "sam3", "gemini-3.7-flash"
+    else:
+        video = EXAMPLES / Path(CASES[name]).parts[0] / expected["video"]
+        if video_digest(video) != observations["video_sha256"]:
+            raise ValueError(f"The source video has changed: {video}")
+        info, plan = observations["video_info"], observations["plan"]
+        dense, sparse = load_json(folder / "dense.json"), observations["sparse"]
+        tracker, model = expected["tracker"], observations["model"]
+        expected = expected["tracks"]
+    dense, sparse = unpack(dense, info["num_frames"]), unpack(sparse, info["num_frames"])
+    result = result_for(video, info, plan, dense, sparse, tracker=tracker, model=model)
+    check_tracks(result["tracks"], expected)
+    return video, result, dense, sparse
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--live", action="store_true", help="run Gemini and SAM3")
-    parser.add_argument("--project", help="Vertex AI project for live inference")
-    parser.add_argument("--checkpoint", type=Path, help="local SAM3 checkpoint for live inference")
-    parser.add_argument("--model", help="Gemini model for live inference (default: gemini-3.7-flash)")
-    parser.add_argument("--video", type=Path, help="use a different video with --live and --question")
-    parser.add_argument("--question", help="tracking question for --video")
-    parser.add_argument("--target-kind", choices=("query", "person", "object"),
-                        help="live target selection (default: query for a new clip, object for the example)")
-    parser.add_argument("--output", type=Path, help="destination for the prediction JSON")
+    parser.add_argument("--example", choices=CASES, help="replay only one question")
+    parser.add_argument("--output", type=Path, help="destination for the HTML and track files")
     args = parser.parse_args()
-    if not args.live and any((args.video, args.question, args.project, args.checkpoint,
-                              args.model, args.target_kind)):
-        parser.error("model and video options require --live")
-    if bool(args.video) != (args.question is not None) or (args.question is not None and not args.question.strip()):
-        parser.error("supply --video and a nonempty --question together")
-    if args.video:
-        video = args.video.resolve()
-        query = {"video_id": video.stem, "question_id": "0", "question": args.question.strip()}
-    else:
-        query = read_json(EXAMPLE / "query.json")
-        video = EXAMPLE / (query["video_id"] + ".mp4")
+    output = args.output or Path("outputs") / (args.example or "")
+    if EXAMPLES == output.resolve() or EXAMPLES in output.resolve().parents:
+        parser.error("choose an output directory outside the bundled examples")
+    examples = []
+    for name in [args.example] if args.example else CASES:
+        item = example(name)
+        examples.append(item)
+        result = item[1]
+        directory = output if args.example else output / name
+        save_json(directory / "tracks.json", result)
+        count = sum(len(track["frame_ids"]) for track in result["tracks"])
+        print(f"{name} · {count} boxes verified · {result['question']}")
 
-    output = args.output or Path("outputs") / ("live_tracks.json" if args.live else "tracks.json")
-    if EXAMPLE in output.resolve().parents or output.resolve() in (EXAMPLE, video):
-        parser.error("choose an output path outside the example files and the input video")
-    print(query["question"], flush=True)
-    if args.live:
-        project = args.project or os.environ.get("GOOGLE_CLOUD_PROJECT")
-        if not project or not args.checkpoint:
-            parser.error("--live requires a Vertex AI project and --checkpoint")
-        try:
-            from sdtrack.live import infer
-        except ImportError as exc:
-            parser.exit(1, f"Live inference dependency unavailable: {exc}. See README.md.\n")
-        target_kind = args.target_kind or ("query" if args.video else "object")
-        plan, sam, gemini = infer(video, query["question"], project,
-                                  args.model or "gemini-3.7-flash", args.checkpoint, target_kind)
-    else:
-        plan = read_json(EXAMPLE / "plan.json")
-        saved = read_json(EXAMPLE / "observations.json")
-        sam, gemini = unpack_tracks(saved["sam3"]), unpack_tracks(saved["gemini"])
-
-    result = fuse(query, plan, sam, gemini)
-    tracks = result[query["video_id"]]["grounded_question"][str(query["question_id"])]
-    if not args.live:
-        expected = read_json(EXAMPLE / "expected_tracks.json")
-        check_reference(tracks, expected[query["video_id"]]["grounded_question"][str(query["question_id"])])
-        print("Matched the archived object IDs, frame indices, and box coordinates.")
-    save_result(output, result)
-    count = sum(len(track["frame_ids"]) for track in tracks)
-    noun = "track" if len(tracks) == 1 else "tracks"
-    print(f"{len(tracks)} {noun}, {count} boxes. Saved to {output}")
+    write_gallery(examples, output / "demo.html", credit=CREDIT)
+    print(f"Open {output / 'demo.html'} to inspect the tracks.")
 
 
 if __name__ == "__main__":

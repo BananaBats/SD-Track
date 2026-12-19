@@ -1,0 +1,98 @@
+{
+  "video_sha256": "a83c085d2e8929ead346e47b3f5e6f2a8135665c3b64b946d7341fa380b2b200",
+  "video_info": {
+    "num_frames": 121,
+    "width": 1920,
+    "height": 1080,
+    "fps": 24.0
+  },
+  "model": "Qwen3-VL-8B-Instruct",
+  "plan": {
+    "question": "Who is running in front?",
+    "answer_noun_phrase": "woman in orange jacket",
+    "targets": [
+      {
+        "obj_id": 0,
+        "object_label": "woman in orange jacket",
+        "visual_identity_description": "woman wearing an orange jacket and black shorts, running on a grassy hillside with a scenic mountain and water view in the background",
+        "visibility_segments": [
+          {
+            "first_frame_idx": 0,
+            "last_frame_idx": 120
+          }
+        ]
+      }
+    ],
+    "anchors": [
+      {
+        "frame_idx": 32,
+        "boxes": [
+          {
+            "obj_id": 0,
+            "box_2d": [
+              483,
+              164,
+              823,
+              258
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sparse_frames": [
+    0,
+    24,
+    32,
+    48,
+    72,
+    96,
+    120
+  ],
+  "sparse": {
+    "0": {
+      "0": [
+        481,
+        63,
+        807,
+        160
+      ],
+      "24": [
+        496,
+        144,
+        817,
+        237
+      ],
+      "32": [
+        485,
+        163,
+        821,
+        256
+      ],
+      "48": [
+        444,
+        196,
+        825,
+        304
+      ],
+      "72": [
+        410,
+        317,
+        812,
+        402
+      ],
+      "96": [
+        373,
+        452,
+        796,
+        557
+      ],
+      "120": [
+        343,
+        551,
+        821,
+        672
+      ]
+    }
+  }
+}

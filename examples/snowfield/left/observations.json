@@ -1,0 +1,98 @@
+{
+  "video_sha256": "ca59dcacea5449f77b1bf5652bccb4cce3860f8dcbfdf219c9ade3ec3e5b10f2",
+  "video_info": {
+    "num_frames": 121,
+    "width": 1920,
+    "height": 1080,
+    "fps": 24.0
+  },
+  "model": "Qwen3-VL-8B-Instruct",
+  "plan": {
+    "question": "Which dog runs to the left of the one in blue?",
+    "answer_noun_phrase": "dog in red harness",
+    "targets": [
+      {
+        "obj_id": 0,
+        "object_label": "dog in red harness",
+        "visual_identity_description": "black and tan dog wearing a red harness, running in the snow",
+        "visibility_segments": [
+          {
+            "first_frame_idx": 0,
+            "last_frame_idx": 120
+          }
+        ]
+      }
+    ],
+    "anchors": [
+      {
+        "boxes": [
+          {
+            "obj_id": 0,
+            "box_2d": [
+              375,
+              200,
+              900,
+              368
+            ]
+          }
+        ],
+        "frame_idx": 56
+      }
+    ]
+  },
+  "sparse_frames": [
+    0,
+    24,
+    48,
+    56,
+    72,
+    96,
+    120
+  ],
+  "sparse": {
+    "0": {
+      "0": [
+        233,
+        298,
+        800,
+        440
+      ],
+      "24": [
+        342,
+        250,
+        883,
+        380
+      ],
+      "48": [
+        370,
+        210,
+        912,
+        365
+      ],
+      "56": [
+        383,
+        205,
+        917,
+        370
+      ],
+      "72": [
+        323,
+        178,
+        883,
+        352
+      ],
+      "96": [
+        33,
+        220,
+        875,
+        445
+      ],
+      "120": [
+        16,
+        215,
+        930,
+        425
+      ]
+    }
+  }
+}

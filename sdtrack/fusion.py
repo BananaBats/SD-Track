@@ -1,9 +1,10 @@
-"""Minimal SD-Track fusion in source-frame coordinates (YXYX on a 0 to 1000 scale)."""
+"""Transfer sparse box corrections along each dense trajectory."""
+
 from __future__ import annotations
 
-from bisect import bisect_left
 import math
-from typing import Iterable
+from bisect import bisect_left
+from collections.abc import Iterable
 
 
 def sane_yxyx(box: Iterable[float], *, min_size: float = 1.0) -> list[float]:
@@ -37,16 +38,19 @@ IOU_THRESHOLD = 0.30
 
 
 def interpolate(left, right, weight):
-    return [a * (1.0 - weight) + b * weight for a, b in zip(left, right)]
+    return [left[k] * (1.0 - weight) + right[k] * weight for k in range(4)]
 
 
 def correct_sam_track(sam, sparse):
-    """Transfer sparse-minus-dense offsets to existing SAM3 boxes."""
-    references = sorted(frame for frame in sparse if frame in sam
-                        and box_iou(sam[frame], sparse[frame]) >= IOU_THRESHOLD)
+    """Transfer sparse-minus-dense offsets to existing dense boxes."""
+    references = sorted(
+        frame
+        for frame in sparse
+        if frame in sam and box_iou(sam[frame], sparse[frame]) >= IOU_THRESHOLD
+    )
     if not references:
         return dict(sam)
-    offsets = {f: [a - b for a, b in zip(sparse[f], sam[f])] for f in references}
+    offsets = {f: [sparse[f][k] - sam[f][k] for k in range(4)] for f in references}
     corrected = {}
     for frame, box in sam.items():
         if frame in offsets:
@@ -61,7 +65,7 @@ def correct_sam_track(sam, sparse):
             left, right = references[index - 1], references[index]
             weight = (frame - left) / (right - left)
             offset = interpolate(offsets[left], offsets[right], weight)
-        candidate = [coordinate + delta for coordinate, delta in zip(box, offset)]
+        candidate = [box[k] + offset[k] for k in range(4)]
         try:
             corrected[frame] = sane_yxyx(candidate, min_size=2.0)
         except ValueError:
@@ -73,7 +77,8 @@ def interpolate_stable_gaps(track):
     """Fill source frames between overlapping endpoint boxes."""
     frames = sorted(track)
     result = dict(track)
-    for left, right in zip(frames, frames[1:]):
+    for index in range(1, len(frames)):
+        left, right = frames[index - 1], frames[index]
         if right == left + 1 or box_iou(track[left], track[right]) < IOU_THRESHOLD:
             continue
         for frame in range(left + 1, right):
@@ -82,22 +87,29 @@ def interpolate_stable_gaps(track):
     return result
 
 
-def fuse(query, plan, sam, gemini):
-    """Emit normalized XYXY tracks in the Perception Test prediction format."""
+def trajectories(plan, dense, sparse):
+    """Fuse YXYX observations on a 0–1000 scale into normalized XYXY tracks."""
     target_ids = {int(t["obj_id"]) for t in plan["targets"]}
-    if (set(sam) | set(gemini)) - target_ids:
+    if (set(dense) | set(sparse)) - target_ids:
         raise ValueError("An observation has an identity missing from the plan")
     tracks = []
-    for identity, sparse_track in sorted(gemini.items()):
-        corrected = correct_sam_track(sam.get(identity, {}), sparse_track)
+    for identity, sparse_track in sorted(sparse.items()):
+        corrected = correct_sam_track(dense.get(identity, {}), sparse_track)
         merged = {**sparse_track, **corrected}
         filled = interpolate_stable_gaps(merged)
         if filled:
             frames = sorted(filled)
-            tracks.append({
-                "id": identity,
-                "score": 1.0,
-                "frame_ids": frames,
-                "bounding_boxes": [yxyx_1000_to_xyxy_normalized(filled[i]) for i in frames],
-            })
+            tracks.append(
+                {
+                    "id": identity,
+                    "frame_ids": frames,
+                    "bounding_boxes": [yxyx_1000_to_xyxy_normalized(filled[i]) for i in frames],
+                }
+            )
+    return tracks
+
+
+def fuse(query, plan, sam, gemini):
+    """Wrap trajectories for the archived Perception Test evaluator."""
+    tracks = [dict(track, score=1.0) for track in trajectories(plan, sam, gemini)]
     return {query["video_id"]: {"grounded_question": {str(query["question_id"]): tracks}}}

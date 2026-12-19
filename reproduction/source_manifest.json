@@ -30,7 +30,7 @@
       "historical_source": "src/sparse_fusion/minimal_residual_fusion.py",
       "historical_sha256": "1991a51a3830d7489cf9032411ac53b11e68e3215d2963be1064418776599be1",
       "packaged_file": "sdtrack/fusion.py",
-      "packaged_sha256": "f4af22a0629bfe4b677629ea91968ee0ceb78a1c5a20551d0eea431a35fd6896",
+      "packaged_sha256": "1a216260198ba8ae32bb9c2b6e3fd9db31be1a047938e36363781cdd1c2f8158",
       "relationship": "Standalone implementation used by the demo. Every output track on val200 is checked against its archived digest."
     },
     {
@@ -459,10 +459,10 @@
   },
   "demo": {
     "entrypoint": "demo.py",
+    "live_entrypoint": "sdtrack/__main__.py",
     "target_policy": "sdtrack/planning.py",
-    "default_for_custom_video": "query",
-    "default_for_bundled_example": "object",
+    "sampling": "sdtrack/sampling.py",
     "archived_benchmark_prompts": "reproduction/benchmarks/pipeline/_legacy",
-    "scope": "The generic live planner is a reviewer-facing adaptation. Benchmark profiles retain their original task-conditioned prompts."
+    "scope": "The demo replays saved observations. All live questions use the same planning and sampling rules. Benchmark prompts apply only to the archived experiments."
   }
 }

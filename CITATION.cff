@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "Please cite the SD-Track paper if you use this code or the archived results."
+title: SD-Track
+type: software
+version: 0.1.0
+repository-code: https://github.com/BananaBats/SD-Track
+authors:
+  - given-names: Minseon
+    family-names: Park
+  - given-names: Changwoo
+    family-names: Jeon
+  - given-names: Jian
+    family-names: Kim
+  - given-names: Inhong
+    family-names: Paek
+  - given-names: Jaeyun
+    family-names: Shin
+  - given-names: Jong Chul
+    family-names: Ye
+preferred-citation:
+  type: article
+  title: "SD-Track: Sparse-to-Dense Amodal Fusion for Question-Guided Tracking"
+  authors:
+    - given-names: Minseon
+      family-names: Park
+    - given-names: Changwoo
+      family-names: Jeon
+    - given-names: Jian
+      family-names: Kim
+    - given-names: Inhong
+      family-names: Paek
+    - given-names: Jaeyun
+      family-names: Shin
+    - given-names: Jong Chul
+      family-names: Ye
+  journal: arXiv
+  year: 2026
+  url: https://arxiv.org/abs/2611.40386

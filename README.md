@@ -16,7 +16,7 @@ Ask *“Which dog runs to the left of the one in blue?”* and SD-Track follows 
 The offline demo recomputes tracks from saved model observations. It runs on a CPU with Python 3.8 or later and the standard library.
 
 ```bash
-git clone --depth 1 --branch sd-track/unified-inference https://github.com/BananaBats/SD-Track.git
+git clone --depth 1 https://github.com/BananaBats/SD-Track.git
 cd SD-Track
 python3 demo.py
 ```
@@ -97,6 +97,10 @@ python3.12 -m venv .venv-eval
 | Direct Gemini | 72.550 |
 
 The CPU replay checks 183,035 fused boxes from [200 questions](reproduction/data/perception_val200.tsv) across 190 videos. It also checks the threshold sweep and the held-out-frame analysis.
+
+## Contributors
+
+[Changwoo Jeon (@jeoncwcw)](https://github.com/jeoncwcw) contributed the unified inference pipeline and interactive demo.
 
 ## Citation
 

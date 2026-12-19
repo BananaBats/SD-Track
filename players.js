@@ -277,10 +277,15 @@ else if (playOnLoad) reel.play();
 else reel.video.preload = "metadata";
 
 const view = byId("example").querySelector("svg.boxes");
+const picture = view.parentElement;
 const answer = byId("answer");
 const prompts = byId("prompts");
+const previewFrame = 60;
 let currentQuestion;
 const clipPlayer = new Player("example", frame => {
+  if (frame + clipPlayer.clip.start !== previewFrame && picture.style.background) {
+    picture.style.removeProperty("background");
+  }
   view.replaceChildren();
   currentQuestion?.tracks.forEach((track, i) => {
     const coordinates = track.boxes[frame];
@@ -306,11 +311,14 @@ function chooseClip(clip, requested) {
   v.pause();
   clipPlayer.cancelFrame();
   clipPlayer.clip = clip;
-  clipPlayer.index = 60 - clip.start;
+  clipPlayer.index = previewFrame - clip.start;
   const time = (clipPlayer.index + 0.08) / clip.fps;
   clipPlayer.queuedTime = time;
   clipPlayer.error.hidden = true;
   v.poster = "media/" + clip.slug + ".webp";
+  // WebKit can clear the poster before the first decoded frame reaches the screen.
+  // Keep the same source frame behind the video until the playhead moves.
+  picture.style.background = `url("${v.poster}") center / contain no-repeat`;
   v.src = "media/" + clip.slug + ".mp4";
   clipPlayer.error.querySelector("a").href = v.getAttribute("src");
   prompts.replaceChildren();
@@ -344,11 +352,15 @@ for (const button of byId("clip-switch").children) {
 if ("IntersectionObserver" in window) {
   const prefetch = new IntersectionObserver(entries => {
     if (!entries[0].isIntersecting) return;
-    if (clipPlayer.video.readyState === 0 && !saveData) {
+    prefetch.disconnect();
+    if (saveData) return;
+    for (const clip of questions) {
+      if (clip !== clipPlayer.clip) new Image().src = "media/" + clip.slug + ".webp";
+    }
+    if (clipPlayer.video.readyState === 0) {
       clipPlayer.video.preload = "auto";
       clipPlayer.video.load();
     }
-    prefetch.disconnect();
   }, {rootMargin: "250px"});
   prefetch.observe(clipPlayer.root);
   const visibility = new IntersectionObserver(entries => {

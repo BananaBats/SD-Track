@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html id="top" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#18191b" media="(prefers-color-scheme: dark)">
+  <title>SD-Track: Sparse-to-Dense Amodal Fusion for Question-Guided Tracking</title>
+  <meta name="description" content="SD-Track follows the objects that answer a question, even when parts of them disappear behind other objects. Explore the videos, inspect predictions, and reproduce the evaluation.">
+  <link rel="canonical" href="https://bananabats.github.io/SD-Track/">
+  <meta name="citation_title" content="SD-Track: Sparse-to-Dense Amodal Fusion for Question-Guided Tracking">
+  <meta name="citation_author" content="Park, Minseon">
+  <meta name="citation_author" content="Jeon, Changwoo">
+  <meta name="citation_author" content="Kim, Jian">
+  <meta name="citation_author" content="Paek, Inhong">
+  <meta name="citation_author" content="Shin, Jaeyun">
+  <meta name="citation_author" content="Ye, Jong Chul">
+  <meta name="citation_publication_date" content="2026/11/30">
+  <meta name="citation_arxiv_id" content="2611.40386">
+  <meta name="citation_pdf_url" content="https://arxiv.org/pdf/2611.40386">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SD-Track: Sparse-to-Dense Amodal Fusion for Question-Guided Tracking">
+  <meta property="og:url" content="https://bananabats.github.io/SD-Track/">
+  <meta property="og:description" content="Which dog runs to the left of the one in blue? Switch questions on the same frame to see how the tracks change.">
+  <meta property="og:image" content="https://bananabats.github.io/SD-Track/media/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Two dogs running through snow, with the dog in a red harness selected by the question.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/google-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="media/poster.webp" as="image" fetchpriority="high">
+  <link rel="stylesheet" href="style.css">
+  <noscript>
+    <style>
+      #questions, #chapters, #results-switch, #occlusion, #copy, .dataset { display: none }
+      .table-body[hidden], [data-split][hidden] { display: block !important }
+      .table-body, [data-split] { margin-block: 26px }
+      [data-split] caption { position: static; width: auto; height: auto; clip-path: none }
+      .links a[href="#questions"] { display: none }
+    </style>
+  </noscript>
+  <script src="data/questions.js" defer></script>
+  <script src="data/figures.js" defer></script>
+  <script src="players.js" defer></script>
+  <script src="page.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#demo">Skip to video</a>
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols" width="0" height="0">
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M7 4 20 12 7 20Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="4" d="M7 5v14M17 5v14"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24"><path  d="M3 11a9 9 0 1 1 3 8M3 4v7h7"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path  d="m16 5-7 7 7 7"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path  d="m8 5 7 7-7 7"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path  d="M3 9V4h5M16 4h5v5M21 15v5h-5M8 20H3v-5"/></symbol>
+    <symbol id="i-exit" viewBox="0 0 24 24"><path  d="M8 4v5H3M21 9h-5V4M16 20v-5h5M3 15h5v5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path  d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path  d="M12 21V4m-6 6 6-6 6 6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><path  d="M9 8h11v13H9ZM5 16H4V3h11v1"/></symbol>
+    <symbol id="i-paper" viewBox="0 0 24 24"><path  d="M6 2.5h8l4.5 4.6V21H6ZM13 3v5h5M9 12h6M9 16h6"/></symbol>
+    <symbol id="i-demo" viewBox="0 0 24 24"><path  d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5M9 9v6l6-3Z"/></symbol>
+    <symbol id="i-quote" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M9.5 7C4 8 3 12 3 18h7v-7H6C6 9 8 8 9.5 7Zm11 0C15 8 14 12 14 18h7v-7h-4c0-2 2-3 3.5-4Z"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.55 11.55 0 0 0-3.65 22.5c.58.1.79-.25.79-.56v-2.15c-3.22.69-3.9-1.37-3.9-1.37-.52-1.34-1.28-1.68-1.28-1.68-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.19 1.78 1.19 1.04 1.77 2.71 1.26 3.37.96.1-.75.41-1.26.74-1.55-2.57-.29-5.27-1.28-5.27-5.72 0-1.26.45-2.3 1.19-3.11-.12-.29-.52-1.48.11-3.07 0 0 .97-.31 3.18 1.19a11 11 0 0 1 5.78 0c2.2-1.5 3.17-1.19 3.17-1.19.64 1.59.24 2.78.12 3.07a4.5 4.5 0 0 1 1.18 3.11c0 4.45-2.7 5.43-5.28 5.72.42.36.78 1.06.78 2.14v3.17c0 .31.22.67.8.56A11.55 11.55 0 0 0 12 .7Z"/></symbol>
+  </svg>
+  <header class="masthead">
+    <h1>SD-Track: <span class="term">Sparse-to-Dense</span> Amodal Fusion <span class="line">for <span class="term">Question-Guided</span> Tracking</span></h1>
+    <p class="authors">
+      <a href="https://github.com/koala-0614">Minseon Park<sup>1†</sup></a>
+      <a href="https://jeoncwcw.github.io/">Changwoo Jeon<sup>2†</sup></a>
+      <a href="https://bananabats.github.io/#team">Jian Kim<sup>3†</sup></a>
+      <a href="https://github.com/kikipongpong">Inhong Paek<sup>4†</sup></a>
+      <a href="https://bispl-website.github.io/people/#:~:text=Jaeyun%20Shin">Jaeyun Shin<sup>5</sup></a>
+      <a href="https://bispl-website.github.io/professor/">Jong Chul Ye<sup>5*</sup></a>
+    </p>
+    <p class="affiliations">
+      <span><sup>1</sup>Sungkyunkwan University</span>
+      <span><sup>2</sup>Yonsei University</span>
+      <span><sup>3</sup>Soongsil University</span>
+      <span><sup>4</sup>UC Berkeley</span>
+      <span><sup>5</sup>KAIST</span>
+    </p>
+    <p class="notes"><span>† Equal contribution</span><span>* Corresponding author</span></p>
+    <nav class="links" aria-label="Paper resources">
+      <a href="https://arxiv.org/abs/2611.40386"><span aria-hidden="true">📄</span>arXiv</a>
+      <a href="https://arxiv.org/pdf/2611.40386"><svg aria-hidden="true" class="icon"><use href="#i-paper"></use></svg>Paper</a>
+      <a href="https://github.com/BananaBats/SD-Track"><svg aria-hidden="true" class="icon"><use href="#i-code"></use></svg>Code</a>
+      <a href="#questions"><svg aria-hidden="true" class="icon"><use href="#i-demo"></use></svg>Demo</a>
+      <a href="#citation"><svg aria-hidden="true" class="icon"><use href="#i-quote"></use></svg>BibTeX</a>
+    </nav>
+  </header>
+  <main>
+    <figure class="film wide" id="demo" aria-label="SD-Track video demonstrations">
+      <div id="reel" class="player" role="group" aria-label="SD-Track in motion">
+        <div class="picture">
+          <video poster="media/poster.webp" width="1920" height="1080" aria-describedby="film-description" aria-label="SD-Track in motion" preload="none" muted playsinline controls><source src="media/sd-track-720.mp4" type="video/mp4" media="(max-width: 700px)"><source src="media/sd-track.mp4" type="video/mp4"></video>
+        </div>
+        <div class="controls" hidden>
+          <button type="button" class="play" title="Play (Space)" aria-label="Play"><svg aria-hidden="true" class="icon"><use href="#i-play"></use></svg></button>
+          <input type="range" aria-label="Video position" min="0" max="100" value="0" step="0.01">
+          <span class="clock" aria-hidden="true"></span>
+          <button type="button" class="expand" aria-label="Enter full screen" title="Enter full screen (F)"><svg aria-hidden="true" class="icon"><use href="#i-full"></use></svg></button>
+        </div>
+        <p class="error" role="alert" hidden>Video unavailable. <a href="media/sd-track.mp4">Open the MP4 file</a></p>
+      </div>
+      <div id="chapters" class="chapters" role="group" aria-label="Jump to a scene">
+        <button type="button" data-time="0.0" data-key="snow" aria-pressed="true"><img width="288" height="162" alt="" src="media/scene-snow.webp"><span>Snowfield</span></button>
+        <button type="button" data-time="5.916666666666667" data-key="ocean" aria-pressed="false"><img width="288" height="162" alt="" src="media/scene-ocean.webp"><span>Surf</span></button>
+        <button type="button" data-time="11.666666666666666" data-key="horses" aria-pressed="false"><img width="288" height="162" alt="" src="media/scene-horses.webp"><span>Horses</span></button>
+        <button type="button" data-time="18.625" data-key="birds" aria-pressed="false"><img width="288" height="162" alt="" src="media/scene-birds.webp"><span>Swans</span></button>
+        <button type="button" data-time="26.208333333333332" data-key="flight" aria-pressed="false"><img width="288" height="162" alt="" src="media/scene-flight.webp"><span>Low flight</span></button>
+        <button type="button" data-time="33.666666666666664" data-key="trail" aria-pressed="false"><img width="288" height="162" alt="" src="media/scene-trail.webp"><span>Coastal trail</span></button>
+      </div>
+      <figcaption>
+      <div class="film-links"><a download href="media/sd-track.mp4"><svg aria-hidden="true" class="icon"><use href="#i-download"></use></svg>Video (1080p)</a><a download href="data/tracks.json">Tracks (JSON)</a><a href="#credits">Video credits</a></div>
+      <details class="transcript">
+        <summary>Video description</summary>
+        <ol id="film-description"><li><strong>Snowfield</strong> “Which dog runs to the left of the one in blue?” “Which two dogs are running side by side?” The question first selects the dog in the red harness, then both dogs.</li><li><strong>Surf</strong> “Which surfer is riding the breaking wave?” Among the people waiting on surfboards, one surfer rides the breaking wave.</li><li><strong>Horses</strong> “Which three horses are running across the field?” “Which horse slows down between the two chestnut horses?” The three horses cross the field together. The second question selects the black horse as it slows down.</li><li><strong>Swans</strong> “Which swan starts on the left?” “Which swan has black patches on its back?” Two birds turn on dark water. The first starts on the left. The second has dark feathers on its back.</li><li><strong>Low flight</strong> “What moves across the sand directly below the bird?” “What casts the moving shadow on the sand?” The first question selects a moving shadow on the sand. The second selects the eagle that casts it.</li><li><strong>Coastal trail</strong> “Who is running in front?” “Who is following the runner in orange?” The runner in orange leads. Changing the question selects the runner following her.</li></ol>
+      </details>
+      </figcaption>
+    </figure>
+    <section class="text" id="abstract">
+      <h2>Abstract</h2>
+      <p>When a hand covers a cup, a visual tracker may follow only the part it can still see. A vision-language model can often infer the full shape of the cup, but it may switch to a different cup when several look alike. SD-Track gives both models a shared plan that identifies the objects needed to answer a question. It then uses sparse estimates of the full object to correct the visual tracker’s boxes between observations. On Perception Test Grounded VideoQA, these corrections raise test HOTA from 62.63 to 66.20.</p>
+    </section>
+    <section id="questions" class="wide interactive" aria-labelledby="q-title">
+      <h2 id="q-title">Question-guided tracking</h2>
+      <p class="intro">Switch questions on the same frame, then play the video to follow the selected targets.</p>
+      <div class="switch" id="clip-switch" role="group" aria-label="Example video">
+        <button type="button" data-key="trail" aria-pressed="true">Coastal trail</button>
+        <button type="button" data-key="snowfield" aria-pressed="false">Snowfield</button>
+      </div>
+      <div class="workspace">
+        <div id="example" class="player" role="group" aria-label="Interactive tracking example">
+        <div class="picture">
+          <video poster="media/trail.webp" width="1920" height="1080" aria-describedby="answer" aria-label="Interactive tracking example" preload="none" muted playsinline controls></video>
+          <svg class="boxes" aria-hidden="true" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+        <div class="controls" hidden>
+          <button type="button" class="play" title="Play (Space)" aria-label="Play"><svg aria-hidden="true" class="icon"><use href="#i-play"></use></svg></button>
+            <button type="button" data-step="-1" aria-label="Previous frame" title="Previous frame (←)"><svg aria-hidden="true" class="icon"><use href="#i-prev"></use></svg></button>
+            <button type="button" data-step="1" aria-label="Next frame" title="Next frame (→)"><svg aria-hidden="true" class="icon"><use href="#i-next"></use></svg></button>
+          <input type="range" aria-label="Frame" min="0" max="100" value="0" step="1">
+          <span class="clock" aria-hidden="true"></span>
+          <button type="button" class="expand" aria-label="Enter full screen" title="Enter full screen (F)"><svg aria-hidden="true" class="icon"><use href="#i-full"></use></svg></button>
+        </div>
+        <p class="error" role="alert" hidden>Video unavailable. <a href="media/trail.mp4">Open the MP4 file</a></p>
+      </div>
+        <div class="query">
+          <div id="prompts" role="group" aria-label="Choose a tracking question"></div>
+          <div class="response">
+            <span>Answer</span>
+            <p id="answer" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+      <p class="detail">Predictions from Qwen3-VL-8B and SAM3. <a href="https://github.com/BananaBats/SD-Track#inference">Run a new question</a></p>
+    </section>
+    <section id="method" class="wide">
+      <h2>Method</h2>
+      <p class="text">Gemini answers the question, assigns each target an ID and marks when it is visible. It also picks frames where it can draw a box to initialize SAM3. In our Perception Test experiments, SAM3 follows the visible region forward and backward at 10 frames per second. Once a second, Gemini estimates a box around the entire object, including the parts hidden from view.</p>
+      <figure class="pipeline">
+        <a href="media/pipeline.pdf" aria-label="Open the full-size method figure as a PDF">
+          <img src="media/pipeline.webp" width="2500" height="1394" alt="A hand passes in front of a kettle. A shared plan connects the tracker’s blue boxes to sparse orange estimates of the whole kettle. Green boxes show the final track." loading="lazy">
+        </a>
+      </figure>
+      <p class="text">For each ID, SD-Track compares the two boxes. If their intersection over union (IoU) is at least 0.30, it records the difference between their corner coordinates. Interpolating these differences along the dense track corrects the box even on frames the language model skips.</p>
+    </section>
+    <section id="occlusion" class="wide" aria-label="Comparison of sparse, dense and fused predictions">
+      <h2>Tracking through occlusion</h2>
+      <div class="switch" id="case-switch" role="group" aria-label="Perception Test example">
+        <button type="button" data-key="cups" aria-pressed="true">Three cups</button>
+        <button type="button" data-key="remote" aria-pressed="false">Remote control</button>
+      </div>
+      <p class="intro" id="case-note">Follow the cup that starts on the right as the hands shuffle the cups.</p>
+      <figure class="comparison">
+        <div class="panels">
+          <div class="panel" data-model="sparse">
+            <h3>Gemini</h3>
+            <div><img src="media/cups-330.webp" loading="lazy" width="680" height="352" alt="A hand partially covers the middle cup."><svg class="boxes" aria-hidden="true" viewBox="0 0 680 352"></svg></div>
+          </div>
+          <div class="panel" data-model="dense">
+            <h3>SAM3</h3>
+            <div><img src="media/cups-330.webp" loading="lazy" width="680" height="352" alt="A hand partially covers the middle cup."><svg class="boxes" aria-hidden="true" viewBox="0 0 680 352"></svg></div>
+          </div>
+          <div class="panel" data-model="fused">
+            <h3>SD-Track</h3>
+            <div><img src="media/cups-330.webp" loading="lazy" width="680" height="352" alt="A hand partially covers the middle cup."><svg class="boxes" aria-hidden="true" viewBox="0 0 680 352"></svg></div>
+          </div>
+        </div>
+        <div class="legend" role="group" aria-label="Line key"><span>Prediction</span><span id="truth-label">Ground truth</span></div>
+        <div class="frame-switch" role="group" id="frame-switch" aria-label="Select a frame"></div>
+        <figcaption id="finding" aria-live="polite" class="text"></figcaption>
+      </figure>
+    </section>
+    <section id="results" class="scores">
+      <h2>Results</h2>
+      <div class="switch" id="results-switch" role="group" aria-label="Results table">
+        <button type="button" data-key="perception" aria-pressed="true">Perception Test</button>
+        <button type="button" data-key="stvg" aria-pressed="false">VidSTG &amp; HC-STVG</button>
+        <button type="button" data-key="svag" aria-pressed="false">SVAG-Bench</button>
+        <button type="button" data-key="ablation" aria-pressed="false">Ablations</button>
+      </div>
+      <div class="table-body" data-results="perception">
+        <table>
+          <caption>Grounded VideoQA · 932 test videos, 1,859 questions</caption>
+          <thead><tr><th scope="col">Method / team</th><th scope="col">HOTA ↑</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">MDETR + static</th><td>5.20</td></tr>
+            <tr><th scope="row">Wind Rain Tower, Qwen3.8-Max</th><td>46.49</td></tr>
+            <tr><th scope="row">SGVR@KAIST</th><td>49.68</td></tr>
+            <tr><th scope="row">MR CAS</th><td>55.52</td></tr>
+            <tr><th scope="row">SRUKR</th><td>65.22</td></tr>
+            <tr><th scope="row">Huawei SpaceMind</th><td>65.41</td></tr>
+            <tr><th scope="row">SD-Track, dense SAM3</th><td>62.63</td></tr>
+            <tr class="ours"><th scope="row">SD-Track, fusion</th><td><strong>66.20</strong></td></tr>
+          </tbody>
+        </table>
+        <p>With the same tracking plan, fusion improves on dense SAM3 by 3.57 HOTA points. <a href="https://arxiv.org/pdf/2611.40386#page=5">Table 1</a></p>
+      </div>
+      <div class="table-body" data-results="stvg" hidden>
+        <label class="dataset">Dataset <select id="dataset" name="dataset"><option value="0">VidSTG Declarative · test</option><option value="1">HC-STVG v1 · test</option><option value="2">HC-STVG v2 · validation</option></select></label>
+        <div data-split="0"><table>
+          <caption>VidSTG Declarative · test</caption>
+          <thead><tr><th scope="col">Method</th><th scope="col">m_tIoU ↑</th><th scope="col">m_vIoU ↑</th><th scope="col">vIoU<br>@0.3 ↑</th><th scope="col">vIoU<br>@0.5 ↑</th></tr></thead>
+          <tbody>
+            <tr class="group"><th colspan="5" scope="rowgroup">Supervised task-specific models</th></tr>
+            <tr><th scope="row">TubeDETR</th><td>48.1</td><td>30.4</td><td>42.5</td><td>28.2</td></tr>
+            <tr><th scope="row">CG-STVG</th><td>51.4</td><td>34.0</td><td>47.7</td><td>33.1</td></tr>
+            <tr><th scope="row">TA-STVG</th><td>51.7</td><td>34.4</td><td>48.2</td><td>33.5</td></tr>
+            <tr><th scope="row">ScanFocus</th><td>53.3</td><td>36.5</td><td>50.6</td><td>36.0</td></tr>
+            </tbody><tbody>
+            <tr class="group"><th colspan="5" scope="rowgroup">MLLMs trained for STVG</th></tr>
+            <tr><th scope="row">SpaceVLLM</th><td>47.7</td><td>27.4</td><td>39.1</td><td>26.2</td></tr>
+            <tr><th scope="row">Bridge-STG</th><td>52.6</td><td>37.2</td><td>52.4</td><td>37.4</td></tr>
+            <tr><th scope="row">STVG-o1</th><td>52.1</td><td>33.5</td><td>48.4</td><td>32.0</td></tr>
+            <tr><th scope="row">Locate Anything</th><td>53.7</td><td>38.3</td><td>53.0</td><td>37.5</td></tr>
+            </tbody><tbody>
+            <tr class="group"><th colspan="5" scope="rowgroup">Zero-shot methods</th></tr>
+            <tr><th scope="row">LN-STVG</th><td>–</td><td>18.0</td><td>29.8</td><td>12.2</td></tr>
+            <tr><th scope="row">RealVG</th><td>37.4</td><td>29.0</td><td>35.0</td><td>25.5</td></tr>
+            <tr><th scope="row">ASTG</th><td>45.6</td><td>29.2</td><td>40.3</td><td>27.8</td></tr>
+            <tr class="ours"><th scope="row">SD-Track</th><td><strong>55.62</strong></td><td><strong>40.47</strong></td><td><strong>57.61</strong></td><td><strong>42.62</strong></td></tr>
+          </tbody>
+        </table></div>
+        <div data-split="1" hidden><table>
+          <caption>HC-STVG v1 · test</caption>
+          <thead><tr><th scope="col">Method</th><th scope="col">m_tIoU ↑</th><th scope="col">m_vIoU ↑</th><th scope="col">vIoU<br>@0.3 ↑</th><th scope="col">vIoU<br>@0.5 ↑</th></tr></thead>
+          <tbody>
+            <tr class="group"><th colspan="5" scope="rowgroup">Supervised task-specific models</th></tr>
+            <tr><th scope="row">TubeDETR</th><td>43.7</td><td>32.4</td><td>49.8</td><td>23.5</td></tr>
+            <tr><th scope="row">CG-STVG</th><td>52.8</td><td>38.4</td><td>61.5</td><td>36.3</td></tr>
+            <tr><th scope="row">TA-STVG</th><td>53.0</td><td>39.1</td><td>63.1</td><td>36.8</td></tr>
+            <tr><th scope="row">ScanFocus</th><td>55.5</td><td>41.8</td><td>67.5</td><td>42.2</td></tr>
+            </tbody><tbody>
+            <tr class="group"><th colspan="5" scope="rowgroup">MLLMs trained for STVG</th></tr>
+            <tr><th scope="row">SpaceVLLM</th><td>56.9</td><td>39.3</td><td>66.6</td><td>36.9</td></tr>
+            <tr><th scope="row">Bridge-STG</th><td>–</td><td>–</td><td>–</td><td>–</td></tr>
+            <tr><th scope="row">STVG-o1</th><td>60.3</td><td>44.1</td><td>73.3</td><td>43.5</td></tr>
+            <tr><th scope="row">Locate Anything</th><td>59.4</td><td>45.6</td><td>73.8</td><td>46.7</td></tr>
+            </tbody><tbody>
+            <tr class="group"><th colspan="5" scope="rowgroup">Zero-shot methods</th></tr>
+            <tr><th scope="row">LN-STVG</th><td>–</td><td>24.8</td><td>41.5</td><td>16.3</td></tr>
+            <tr><th scope="row">RealVG</th><td>–</td><td>29.5</td><td>40.0</td><td>25.8</td></tr>
+            <tr><th scope="row">ASTG</th><td>–</td><td>32.3</td><td>54.4</td><td>28.2</td></tr>
+            <tr class="ours"><th scope="row">SD-Track</th><td><strong>62.05</strong></td><td><strong>47.39</strong></td><td><strong>77.24</strong></td><td><strong>51.47</strong></td></tr>
+          </tbody>
+        </table></div>
+        <div data-split="2" hidden><table>
+          <caption>HC-STVG v2 · validation</caption>
+          <thead><tr><th scope="col">Method</th><th scope="col">m_tIoU ↑</th><th scope="col">m_vIoU ↑</th><th scope="col">vIoU<br>@0.3 ↑</th><th scope="col">vIoU<br>@0.5 ↑</th></tr></thead>
+          <tbody>
+            <tr class="group"><th colspan="5" scope="rowgroup">Supervised task-specific models</th></tr>
+            <tr><th scope="row">TubeDETR</th><td>53.9</td><td>36.4</td><td>58.8</td><td>30.6</td></tr>
+            <tr><th scope="row">CG-STVG</th><td>60.0</td><td>39.5</td><td>64.5</td><td>36.3</td></tr>
+            <tr><th scope="row">TA-STVG</th><td>60.4</td><td>40.2</td><td>65.8</td><td>36.7</td></tr>
+            <tr><th scope="row">ScanFocus</th><td>62.4</td><td>41.7</td><td>68.4</td><td>39.3</td></tr>
+            </tbody><tbody>
+            <tr class="group"><th colspan="5" scope="rowgroup">MLLMs trained for STVG</th></tr>
+            <tr><th scope="row">SpaceVLLM</th><td>58.0</td><td>34.0</td><td>56.9</td><td>24.7</td></tr>
+            <tr><th scope="row">Bridge-STG</th><td><strong>64.1</strong></td><td>41.5</td><td>67.5</td><td>38.6</td></tr>
+            <tr><th scope="row">STVG-o1</th><td>63.8</td><td>41.2</td><td>68.5</td><td>39.6</td></tr>
+            <tr><th scope="row">Locate Anything</th><td>63.1</td><td><strong>43.6</strong></td><td><strong>71.0</strong></td><td><strong>42.2</strong></td></tr>
+            </tbody><tbody>
+            <tr class="group"><th colspan="5" scope="rowgroup">Zero-shot methods</th></tr>
+            <tr><th scope="row">LN-STVG</th><td>–</td><td>27.7</td><td>44.7</td><td>19.5</td></tr>
+            <tr><th scope="row">RealVG</th><td>–</td><td>33.1</td><td>42.3</td><td>27.0</td></tr>
+            <tr><th scope="row">ASTG</th><td>–</td><td>34.8</td><td>55.5</td><td>31.4</td></tr>
+            <tr class="ours"><th scope="row">SD-Track</th><td>63.65</td><td>43.19</td><td>69.80</td><td>42.00</td></tr>
+          </tbody>
+        </table></div>
+        <p>Scores are percentages. Dashes indicate unreported results. <a href="https://arxiv.org/pdf/2611.40386#page=7">Table 2</a></p>
+      </div>
+      <div class="table-body" data-results="svag" hidden>
+        <table>
+          <caption>SVAG-Bench test · OVIS, MOT17 and MOT20</caption>
+          <thead><tr><th scope="col">Method</th><th scope="col">HOTA ↑</th><th scope="col">mIoU ↑</th><th scope="col">R1@0.5 ↑</th><th scope="col">m-HIoU ↑</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">SVAGFormer</th><td>9.16</td><td>19.14</td><td>17.75</td><td>14.15</td></tr>
+            <tr><th scope="row">LLaVA-Video</th><td>10.73</td><td>30.63</td><td>22.89</td><td>20.68</td></tr>
+            <tr class="ours"><th scope="row">SD-Track</th><td><strong>13.31</strong></td><td><strong>36.28</strong></td><td><strong>36.45</strong></td><td><strong>24.80</strong></td></tr>
+          </tbody>
+        </table>
+        <p>m-HIoU averages HOTA and mIoU across the three datasets. <a href="https://arxiv.org/pdf/2611.40386#page=7">Table 3</a></p>
+      </div>
+      <div class="table-body" data-results="ablation" hidden>
+        <table>
+          <caption>Perception Test · 200 validation questions</caption>
+          <thead><tr><th scope="col">Configuration</th><th scope="col">HOTA ↑</th><th scope="col">API cost ↓</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Dense SAM3</th><td>66.86</td><td>$7.54</td></tr>
+            <tr><th scope="row">Sparse Gemini</th><td>65.61</td><td>$20.91</td></tr>
+            <tr><th scope="row">Direct Gemini</th><td><strong>72.55</strong></td><td>$206.18</td></tr>
+            <tr class="ours"><th scope="row">SD-Track</th><td>71.80</td><td>$20.91</td></tr>
+          </tbody>
+        </table>
+        <p>Costs are estimates in US dollars for the 200 questions. They include planning and localization and exclude GPU time. Direct Gemini queries every frame.</p>
+        <table>
+          <caption>Effect of box expansion on the same 200 questions</caption>
+          <thead><tr><th scope="col">Configuration</th><th scope="col">HOTA ↑</th><th scope="col">Δ HOTA</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Without box expansion</th><td>69.17</td><td>−2.63</td></tr>
+            <tr class="ours"><th scope="row">SD-Track</th><td><strong>71.80</strong></td><td>0.00</td></tr>
+          </tbody>
+        </table>
+        <p>Suppressing increases in box width or height reduces HOTA by 2.63 points. <a href="https://arxiv.org/pdf/2611.40386#page=8">Tables 4 and 5</a></p>
+      </div>
+      <p class="detail"><a href="https://github.com/BananaBats/SD-Track/blob/main/reproduction/PROTOCOL.md">Evaluation protocol</a><a href="https://github.com/BananaBats/SD-Track#reproduce-the-paper">Reproduce the validation results</a></p>
+    </section>
+    <section id="citation" class="text">
+      <h2>BibTeX</h2>
+      <div class="citation">
+        <pre><code id="bib">@article{park2026sdtrack,
+  title   = {{SD-Track}: Sparse-to-Dense Amodal Fusion for Question-Guided Tracking},
+  author  = {Park, Minseon and Jeon, Changwoo and Kim, Jian and Paek, Inhong and Shin, Jaeyun and Ye, Jong Chul},
+  journal = {arXiv preprint arXiv:2611.40386},
+  year    = {2026}
+}</code></pre>
+        <div class="bib-links">
+          <button type="button" id="copy"><svg aria-hidden="true" class="icon"><use href="#i-copy"></use></svg><span aria-live="polite">Copy BibTeX</span></button>
+          <a href="sd-track.bib" download><svg aria-hidden="true" class="icon"><use href="#i-download"></use></svg>Download .bib</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="text">
+    <details id="credits">
+      <summary>Video and image credits</summary>
+      <p>The opening film uses SD-Track predictions from Qwen3-VL-8B-Instruct and SAM3. We cropped and retimed the shots for a 24 fps edit. At a change of question we pause on the same frame and use SAM3 masks to emphasize the selected objects. The boxes come from SD-Track. The dots behind the surfer mark earlier box centers in the image.</p>
+      <p>Footage from <a href="https://www.pexels.com/video/surfer-riding-a-wave-7498731/">Surf by Jess Loiterton</a>, <a href="https://www.pexels.com/video/aerial-view-of-wild-horses-running-freely-30082568/">Horses by Marc Espejo</a>, <a href="https://www.pexels.com/video/aerial-view-of-swans-gliding-on-a-lake-34850020/">Swans by Kenan Turguç</a>, <a href="https://www.pexels.com/video/bald-eagle-flying-over-serene-beach-32741573/">Low flight by K</a>, used under the <a href="https://www.pexels.com/license/">Pexels license</a>.</p>
+      <p>We generated the snowfield and coastal trail clips with Wan2.2 and upscaled them with SeedVR2 before tracking. The <a href="https://github.com/BananaBats/SD-Track/blob/main/examples/README.md">example notes</a> list the generation settings. The snowfield demo starts at source frame 5.</p>
+      <p>The paper figures, the cup sequence (video 10871, question 9) and the remote control (video 2099, question 5) use <a href="https://github.com/google-deepmind/perception_test">Perception Test</a> videos and annotations, © 2022 DeepMind Technologies Limited, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We cropped the frames and overlaid the annotations and model predictions. The cup comparison isolates one of the three tracked objects.</p>
+    </details>
+    <a class="to-top" href="#top">Back to top <svg aria-hidden="true" class="icon"><use href="#i-up"></use></svg></a>
+  </footer>
+</body>
+</html>

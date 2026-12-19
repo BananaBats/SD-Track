@@ -98,10 +98,6 @@ python3.12 -m venv .venv-eval
 
 The CPU replay checks 183,035 fused boxes from [200 questions](reproduction/data/perception_val200.tsv) across 190 videos. It also checks the threshold sweep and the held-out-frame analysis.
 
-## Contributors
-
-[Changwoo Jeon (@jeoncwcw)](https://github.com/jeoncwcw) contributed the unified inference pipeline and interactive demo.
-
 ## Citation
 
 ```bibtex

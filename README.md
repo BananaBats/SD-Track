@@ -3,7 +3,7 @@
 **Sparse-to-Dense Amodal Fusion for Question-Guided Tracking**<br>
 Minseon Park, Changwoo Jeon, Jian Kim, Inhong Paek, Jaeyun Shin, Jong Chul Ye
 
-[📄 arXiv](https://arxiv.org/abs/2611.40386) · [Project page](https://bananabats.github.io/SD-Track/) · [Demo](#try-the-demo) · [Installation](#installation) · [Inference](#inference) · [Reproduction](#reproduce-the-paper)
+<a href="https://arxiv.org/abs/2611.40386"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/arxiv-white.svg"><img src="assets/arxiv.svg" height="17" align="absmiddle" alt=""></picture> arXiv</a> · [Project page](https://bananabats.github.io/SD-Track/) · [Demo](#try-the-demo) · [Installation](#installation) · [Inference](#inference) · [Reproduction](#reproduce-the-paper)
 
 Ask *“Which dog runs to the left of the one in blue?”* and SD-Track follows the dog in red. Ask for both dogs and it returns two tracks, each with an ID and a box for every tracked frame.
 

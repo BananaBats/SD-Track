@@ -24,7 +24,7 @@ The standalone examples store the language model's plan and sparse boxes in `obs
 
 ## Synthetic footage
 
-We generated four clips with [Wan2.2-TI2V-5B](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B-Diffusers/tree/b8fff7315c768468a5333511427288870b2e9635) at guidance scale 5. Each has 121 frames at 24 fps. We upscaled the clips with [SeedVR2](https://github.com/ByteDance-Seed/SeedVR) before inference. The input column gives the resolution of the videos used for tracking.
+We generated four clips with [Wan2.2-TI2V-5B](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B-Diffusers/tree/b8fff7315c768468a5333511427288870b2e9635) at guidance scale 5. Each started with 121 frames at 24 fps. We upscaled the clips with [SeedVR2](https://github.com/ByteDance-Seed/SeedVR) and removed the first five frames of Snowfield before inference. The [two-dog demo](https://bananabats.github.io/SD-Track/?question=pair#questions) uses the same 116 frames and predictions as `pair`. For the single-dog questions, the site shows frames 5–120 of the [original run](https://github.com/BananaBats/SD-Track/tree/982fa05a28b0d7abc804b686e9f7efcde8d293b9/examples/snowfield). The local `left` example uses the shorter clip, so its predictions can differ.
 
 | Clip | Generated | Input | Seed | Steps |
 | --- | --- | --- | ---: | ---: |
@@ -35,7 +35,7 @@ We generated four clips with [Wan2.2-TI2V-5B](https://huggingface.co/Wan-AI/Wan2
 
 We used the [SeedVR2 3B weights](https://huggingface.co/numz/SeedVR2_comfyUI/tree/09ced71023636e9bc8cdf9cdecfb2625d1e691e8) with the [video upscaler](https://github.com/numz/ComfyUI-SeedVR2_VideoUpscaler/tree/f7362118d67db1045f4374428a0f5c814c7d0b7a) in 17-frame batches with five frames of overlap, seed 42 and LAB color correction. We removed the four prepended frames and kept the original frame rate. Super-resolution can introduce synthetic detail.
 
-[Qwen3-VL-8B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct/tree/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b) answered the questions, selected anchors and predicted sparse boxes. We ran it and [SAM3](https://github.com/facebookresearch/sam3/tree/f1647e8d0c1d280991f4d1b7d974c2704537fe66) on an RTX 4090. The [README video](../assets/sd-track-hd.mp4) pauses on frame 60 of each clip to show predictions for two questions at the same instant. The synthetic examples have no ground-truth annotations.
+[Qwen3-VL-8B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct/tree/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b) answered the questions, selected anchors and predicted sparse boxes. We ran it and [SAM3](https://github.com/facebookresearch/sam3/tree/f1647e8d0c1d280991f4d1b7d974c2704537fe66) on an RTX 4090. The [README video](../assets/sd-track-hd.mp4) pauses at frame 55 of Snowfield and frame 60 of Trail to show how the selected objects change with the question. The synthetic examples have no ground-truth annotations.
 
 ## Perception Test
 

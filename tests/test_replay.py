@@ -11,8 +11,8 @@ from sdtrack.viewer import write_gallery, write_viewer
 @pytest.mark.parametrize(
     ("name", "expected_count"),
     [
-        ("pair", 242),
-        ("left", 121),
+        ("pair", 232),
+        ("left", 116),
         ("leader", 121),
         ("follower", 121),
         ("race", 85),
@@ -43,3 +43,7 @@ def test_multiple_queries_embed_the_source_once(tmp_path):
     assert len(payload["media"]) == 1
     assert [case["source"] for case in payload["cases"]] == [0, 0]
     assert [len(case["result"]["tracks"]) for case in payload["cases"]] == [2, 1]
+    for case in payload["cases"]:
+        assert case["result"]["num_frames"] == 116
+        for track in case["result"]["tracks"]:
+            assert track["frame_ids"] == list(range(116))

@@ -1,7 +1,7 @@
 {
-  "video_sha256": "ca59dcacea5449f77b1bf5652bccb4cce3860f8dcbfdf219c9ade3ec3e5b10f2",
+  "video_sha256": "63c142045d4fd509adb455bdd19834b31d967f28d2c4e49f221469949c721b18",
   "video_info": {
-    "num_frames": 121,
+    "num_frames": 116,
     "width": 1920,
     "height": 1080,
     "fps": 24.0
@@ -14,29 +14,29 @@
       {
         "obj_id": 0,
         "object_label": "dog in red harness",
-        "visual_identity_description": "black and tan dog wearing a red harness, running in the snow",
+        "visual_identity_description": "black and tan dog wearing a red harness, running in snow",
         "visibility_segments": [
           {
             "first_frame_idx": 0,
-            "last_frame_idx": 120
+            "last_frame_idx": 115
           }
         ]
       }
     ],
     "anchors": [
       {
+        "frame_idx": 56,
         "boxes": [
           {
             "obj_id": 0,
             "box_2d": [
-              375,
-              200,
-              900,
-              368
+              302,
+              198,
+              888,
+              375
             ]
           }
-        ],
-        "frame_idx": 56
+        ]
       }
     ]
   },
@@ -47,51 +47,51 @@
     56,
     72,
     96,
-    120
+    115
   ],
   "sparse": {
     "0": {
       "0": [
-        233,
-        298,
-        800,
-        440
+        336,
+        287,
+        902,
+        418
       ],
       "24": [
-        342,
-        250,
-        883,
-        380
-      ],
-      "48": [
-        370,
-        210,
-        912,
+        375,
+        237,
+        875,
         365
       ],
+      "48": [
+        345,
+        208,
+        930,
+        345
+      ],
       "56": [
-        383,
-        205,
-        917,
-        370
+        308,
+        194,
+        898,
+        372
       ],
       "72": [
-        323,
-        178,
-        883,
-        352
+        212,
+        168,
+        900,
+        356
       ],
       "96": [
-        33,
-        220,
-        875,
-        445
+        34,
+        227,
+        944,
+        458
       ],
-      "120": [
+      "115": [
         16,
-        215,
+        216,
         930,
-        425
+        430
       ]
     }
   }

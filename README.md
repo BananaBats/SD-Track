@@ -1,6 +1,6 @@
 # SD-Track project page
 
-[Website](https://bananabats.github.io/SD-Track/) · [📄 arXiv](https://arxiv.org/abs/2611.40386) · [Inference and reproduction](https://github.com/BananaBats/SD-Track/tree/main)
+[Website](https://bananabats.github.io/SD-Track/) · <a href="https://arxiv.org/abs/2611.40386"><picture><source media="(prefers-color-scheme: dark)" srcset="media/arxiv-white.svg"><img src="media/arxiv.svg" height="17" align="absmiddle" alt=""></picture> arXiv</a> · [Inference and reproduction](https://github.com/BananaBats/SD-Track/tree/main)
 
 GitHub Pages serves the root of this branch. Open `index.html` locally to preview the page. The viewer runs entirely in the browser and reads saved predictions. To process a new video, follow the [inference instructions](https://github.com/BananaBats/SD-Track#inference).
 

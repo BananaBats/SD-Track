@@ -140,7 +140,7 @@ sup { font-size: .63em; line-height: 0; position: relative; top: -.58em; vertica
 }
 .links a:hover { background: #444649; text-decoration: none }
 .links .icon { width: 18px; height: 18px }
-.links a:first-child span { font-size: .95em }
+.links .arxiv-mark { width: auto; height: 1.1em }
 @media (prefers-color-scheme: dark) {
   .links a { border-color: #636669; background: #292a2e }
   .links a:hover { background: #414348 }

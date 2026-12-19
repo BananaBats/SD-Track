@@ -280,10 +280,10 @@ const view = byId("example").querySelector("svg.boxes");
 const picture = view.parentElement;
 const answer = byId("answer");
 const prompts = byId("prompts");
-const previewFrame = 60;
+const previewIndex = clip => (clip.previewFrame ?? 60) - clip.start;
 let currentQuestion;
 const clipPlayer = new Player("example", frame => {
-  if (frame + clipPlayer.clip.start !== previewFrame && picture.style.background) {
+  if (frame !== previewIndex(clipPlayer.clip) && picture.style.background) {
     picture.style.removeProperty("background");
   }
   view.replaceChildren();
@@ -311,7 +311,7 @@ function chooseClip(clip, requested) {
   v.pause();
   clipPlayer.cancelFrame();
   clipPlayer.clip = clip;
-  clipPlayer.index = previewFrame - clip.start;
+  clipPlayer.index = previewIndex(clip);
   const time = (clipPlayer.index + 0.08) / clip.fps;
   clipPlayer.queuedTime = time;
   clipPlayer.error.hidden = true;

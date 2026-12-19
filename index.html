@@ -22,14 +22,14 @@
   <meta property="og:title" content="SD-Track: Sparse-to-Dense Amodal Fusion for Question-Guided Tracking">
   <meta property="og:url" content="https://bananabats.github.io/SD-Track/">
   <meta property="og:description" content="Which dog runs to the left of the one in blue? Switch questions on the same frame to see how the tracks change.">
-  <meta property="og:image" content="https://bananabats.github.io/SD-Track/media/preview.jpg">
+  <meta property="og:image" content="https://bananabats.github.io/SD-Track/media/preview.jpg?v=6de46d04b0">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Two dogs running through snow, with the dog in a red harness selected by the question.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/google-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="media/poster.webp" as="image" fetchpriority="high">
+  <link rel="preload" href="media/poster.webp?v=9b5cc29014" as="image" fetchpriority="high">
   <link rel="stylesheet" href="style.css">
   <noscript>
     <style>
@@ -40,9 +40,9 @@
       .links a[href="#questions"] { display: none }
     </style>
   </noscript>
-  <script src="data/questions.js" defer></script>
+  <script src="data/questions.js?v=d01602e920" defer></script>
   <script src="data/figures.js" defer></script>
-  <script src="players.js" defer></script>
+  <script src="players.js?v=1d83baf9b2" defer></script>
   <script src="page.js" defer></script>
 </head>
 <body>
@@ -93,7 +93,7 @@
     <figure class="film wide" id="demo" aria-label="SD-Track video demonstrations">
       <div id="reel" class="player" role="group" aria-label="SD-Track in motion">
         <div class="picture">
-          <video poster="media/poster.webp" width="1920" height="1080" aria-describedby="film-description" aria-label="SD-Track in motion" preload="none" muted playsinline controls><source src="media/sd-track-720.mp4" type="video/mp4" media="(max-width: 700px)"><source src="media/sd-track.mp4" type="video/mp4"></video>
+          <video poster="media/poster.webp?v=9b5cc29014" width="1920" height="1080" aria-describedby="film-description" aria-label="SD-Track in motion" preload="none" muted playsinline controls><source src="media/sd-track-720.mp4?v=ca0b0bf3d1" type="video/mp4" media="(max-width: 700px)"><source src="media/sd-track.mp4?v=ebd241ee00" type="video/mp4"></video>
         </div>
         <div class="controls" hidden>
           <button type="button" class="play" title="Play (Space)" aria-label="Play"><svg aria-hidden="true" class="icon"><use href="#i-play"></use></svg></button>
@@ -101,10 +101,10 @@
           <span class="clock" aria-hidden="true"></span>
           <button type="button" class="expand" aria-label="Enter full screen" title="Enter full screen (F)"><svg aria-hidden="true" class="icon"><use href="#i-full"></use></svg></button>
         </div>
-        <p class="error" role="alert" hidden>Video unavailable. <a href="media/sd-track.mp4">Open the MP4 file</a></p>
+        <p class="error" role="alert" hidden>Video unavailable. <a href="media/sd-track.mp4?v=ebd241ee00">Open the MP4 file</a></p>
       </div>
       <div id="chapters" class="chapters" role="group" aria-label="Jump to a scene">
-        <button type="button" data-time="0.0" data-key="snow" aria-pressed="true"><img width="288" height="162" alt="" src="media/scene-snow.webp"><span>Snowfield</span></button>
+        <button type="button" data-time="0.0" data-key="snow" aria-pressed="true"><img width="288" height="162" alt="" src="media/scene-snow.webp?v=98c3449d7c"><span>Snowfield</span></button>
         <button type="button" data-time="5.916666666666667" data-key="ocean" aria-pressed="false"><img width="288" height="162" alt="" src="media/scene-ocean.webp"><span>Surf</span></button>
         <button type="button" data-time="11.666666666666666" data-key="horses" aria-pressed="false"><img width="288" height="162" alt="" src="media/scene-horses.webp"><span>Horses</span></button>
         <button type="button" data-time="18.625" data-key="birds" aria-pressed="false"><img width="288" height="162" alt="" src="media/scene-birds.webp"><span>Swans</span></button>
@@ -112,7 +112,7 @@
         <button type="button" data-time="33.666666666666664" data-key="trail" aria-pressed="false"><img width="288" height="162" alt="" src="media/scene-trail.webp"><span>Coastal trail</span></button>
       </div>
       <figcaption>
-      <div class="film-links"><a download href="media/sd-track.mp4"><svg aria-hidden="true" class="icon"><use href="#i-download"></use></svg>Video (1080p)</a><a download href="data/tracks.json">Tracks (JSON)</a><a href="#credits">Video credits</a></div>
+      <div class="film-links"><a download href="media/sd-track.mp4?v=ebd241ee00"><svg aria-hidden="true" class="icon"><use href="#i-download"></use></svg>Video (1080p)</a><a download href="data/tracks.json?v=935407a375">Tracks (JSON)</a><a href="#credits">Video credits</a></div>
       <details class="transcript">
         <summary>Video description</summary>
         <ol id="film-description"><li><strong>Snowfield</strong> “Which dog runs to the left of the one in blue?” “Which two dogs are running side by side?” The question first selects the dog in the red harness, then both dogs.</li><li><strong>Surf</strong> “Which surfer is riding the breaking wave?” Among the people waiting on surfboards, one surfer rides the breaking wave.</li><li><strong>Horses</strong> “Which three horses are running across the field?” “Which horse slows down between the two chestnut horses?” The three horses cross the field together. The second question selects the black horse as it slows down.</li><li><strong>Swans</strong> “Which swan starts on the left?” “Which swan has black patches on its back?” Two birds turn on dark water. The first starts on the left. The second has dark feathers on its back.</li><li><strong>Low flight</strong> “What moves across the sand directly below the bird?” “What casts the moving shadow on the sand?” The first question selects a moving shadow on the sand. The second selects the eagle that casts it.</li><li><strong>Coastal trail</strong> “Who is running in front?” “Who is following the runner in orange?” The runner in orange leads. Changing the question selects the runner following her.</li></ol>
@@ -348,7 +348,7 @@
       <summary>Video and image credits</summary>
       <p>The opening film uses SD-Track predictions from Qwen3-VL-8B-Instruct and SAM3. We cropped and retimed the shots for a 24 fps edit. At a change of question we pause on the same frame and use SAM3 masks to emphasize the selected objects. The boxes come from SD-Track. The dots behind the surfer mark earlier box centers in the image.</p>
       <p>Footage from <a href="https://www.pexels.com/video/surfer-riding-a-wave-7498731/">Surf by Jess Loiterton</a>, <a href="https://www.pexels.com/video/aerial-view-of-wild-horses-running-freely-30082568/">Horses by Marc Espejo</a>, <a href="https://www.pexels.com/video/aerial-view-of-swans-gliding-on-a-lake-34850020/">Swans by Kenan Turguç</a>, <a href="https://www.pexels.com/video/bald-eagle-flying-over-serene-beach-32741573/">Low flight by K</a>, used under the <a href="https://www.pexels.com/license/">Pexels license</a>.</p>
-      <p>We generated the snowfield and coastal trail clips with Wan2.2 and upscaled them with SeedVR2 before tracking. The <a href="https://github.com/BananaBats/SD-Track/blob/main/examples/README.md">example notes</a> list the generation settings. The snowfield demo starts at source frame 5.</p>
+      <p>We generated the snowfield and coastal trail clips with Wan2.2 and upscaled them with SeedVR2 before tracking. The <a href="https://github.com/BananaBats/SD-Track/blob/main/examples/README.md">example notes</a> list the generation settings. The single-dog tracks start at frame 5 of the <a href="https://github.com/BananaBats/SD-Track/blob/982fa05a28b0d7abc804b686e9f7efcde8d293b9/examples/snowfield/pass.mp4">original clip</a>. We ran the two-dog question on the 116 frames shown here.</p>
       <p>The paper figures, the cup sequence (video 10871, question 9) and the remote control (video 2099, question 5) use <a href="https://github.com/google-deepmind/perception_test">Perception Test</a> videos and annotations, © 2022 DeepMind Technologies Limited, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We cropped the frames and overlaid the annotations and model predictions. The cup comparison isolates one of the three tracked objects.</p>
     </details>
     <a class="to-top" href="#top">Back to top <svg aria-hidden="true" class="icon"><use href="#i-up"></use></svg></a>
